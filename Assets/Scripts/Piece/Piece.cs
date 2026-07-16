@@ -7,11 +7,13 @@ using UnityEngine.UI;
     public class Piece : MonoBehaviour
     {
         [SerializeField] private PieceType pieceType;
-        
         [SerializeField] List<Block> blocks;
+        [SerializeField] private Vector2Int[] shape;
+        
         public int SlotIndex { get; set; }
         public PieceType PieceType => pieceType;
         public UnityEvent<int> Placed = new ();
+        public IReadOnlyList<Vector2Int> Shape => shape;
         
         private BoardCoordinator _boardCoordinator;
         private GraphicRaycaster _raycaster;
@@ -59,5 +61,10 @@ using UnityEngine.UI;
         public void Rotate90()
         {
             _rectTransform.Rotate(0f, 0f, -90f);
+            for (int i = 0; i < shape.Length; i++)
+            {
+                Vector2Int p = shape[i];
+                shape[i] = new Vector2Int(-p.y, p.x);
+            }
         }
     }

@@ -12,6 +12,7 @@ public class PieceTray : MonoBehaviour
     private Piece[] pieces;
 
     public int SlotCount => slots.Length;
+    public Piece[] Pieces => pieces;
 
     private void Awake()
     {

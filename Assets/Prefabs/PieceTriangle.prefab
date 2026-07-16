@@ -42,7 +42,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -306.1918, y: 624.1976}
-  m_SizeDelta: {x: 350.7498, y: 230.6118}
+  m_SizeDelta: {x: 350.7498, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!225 &5198115728746798296
 CanvasGroup:
@@ -74,6 +74,11 @@ MonoBehaviour:
   - {fileID: 142045432620161108}
   - {fileID: 7636722713249430411}
   - {fileID: 8068540774070743831}
+  shape:
+  - {x: 1, y: 0}
+  - {x: 0, y: 1}
+  - {x: 1, y: 1}
+  - {x: 2, y: 1}
   Placed:
     m_PersistentCalls:
       m_Calls: []
@@ -111,7 +116,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 78ba83618b43645749216244970786d8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  canvas: {fileID: 0}
+  rotateDelay: 1
+  movementThreshold: 5
 --- !u!1001 &2395149489894721098
 PrefabInstance:
   m_ObjectHideFlags: 0
