@@ -8,6 +8,7 @@ namespace BlockBlast.Piece
 {
     public class Block : MonoBehaviour
     {
+        [SerializeField] private Image image;
         private Tile currentTile;
 
         public Tile CurrentTile => currentTile;
@@ -15,14 +16,17 @@ namespace BlockBlast.Piece
         public bool IsOnValidTile =>
             currentTile != null && !currentTile.IsOccupied;
 
+        public void Initialize(PieceType pieceType)
+        {
+            image.color = PieceColor.GetColor(pieceType);
+        }
+
         public void UpdateCurrentTile(GraphicRaycaster raycaster)
         {
             RectTransform rect = (RectTransform)transform;
 
-            // Block'un gerçek merkezinin world pozisyonu
             Vector3 worldCenter = rect.TransformPoint(rect.rect.center);
 
-            // Merkezin ekran koordinatı
             Vector2 screenPoint = RectTransformUtility.WorldToScreenPoint(
                 raycaster.eventCamera,
                 worldCenter);

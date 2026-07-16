@@ -1,18 +1,63 @@
-using System.Collections;
-using System.Collections.Generic;
+using BlockBlast.Piece;
 using UnityEngine;
 
 public class PieceTray : MonoBehaviour
 {
-    // Start is called before the first frame update
-    void Start()
+    [SerializeField] private RectTransform[] slots;
+    [SerializeField] private PieceGenerator _generator;
+
+    private Piece[] pieces;
+
+    public int SlotCount => slots.Length;
+
+    private void Awake()
     {
-        
+        pieces = new Piece[slots.Length];
     }
 
-    // Update is called once per frame
-    void Update()
+    public void SetPiece(int slotIndex, Piece piece)
     {
-        
+        pieces[slotIndex] = piece;
+
+        RectTransform rect = piece.GetComponent<RectTransform>();
+
+        rect.SetParent(slots[slotIndex], false);
+
+        rect.anchoredPosition = Vector2.zero;
+        rect.localRotation = Quaternion.identity;
+        rect.localScale = Vector3.one * .6f;
+
+        piece.SlotIndex = slotIndex;
+    }
+
+    public Piece GetPiece(int slotIndex)
+    {
+        return pieces[slotIndex];
+    }
+
+    public void RemovePiece(int slotIndex)
+    {
+        pieces[slotIndex]  = null;
+    }
+
+    public bool IsSlotEmpty(int slotIndex)
+    {
+        return pieces[slotIndex] == null;
+    }
+
+    public bool IsSlotsEmpty()
+    {
+        foreach (Piece piece in pieces)
+        {
+            if (piece != null)
+                return false;
+        }
+
+        return true;
+    }
+    
+    public RectTransform GetSlot(int slotIndex)
+    {
+        return slots[slotIndex];
     }
 }

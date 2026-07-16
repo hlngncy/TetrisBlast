@@ -68,12 +68,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 10c2d48628f0043ad8bae89329d7717b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  pieceType: 0
+  pieceType: 2
   blocks:
   - {fileID: 2835957438805330926}
   - {fileID: 3615505486669876128}
   - {fileID: 8467228957462343188}
   - {fileID: 7303518163617973123}
+  Placed:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!114 &3633081165820646919
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -86,7 +89,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 86710e43de46f6f4bac7c8e50813a599, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_AspectMode: 1
+  m_AspectMode: 2
   m_AspectRatio: 0.25363088
 --- !u!222 &-7361344137671172018
 CanvasRenderer:

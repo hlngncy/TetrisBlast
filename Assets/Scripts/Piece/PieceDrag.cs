@@ -29,9 +29,9 @@ namespace BlockBlast.Piece
 
         public void OnBeginDrag(PointerEventData eventData)
         {
-            Debug.Log("OnBeginDrag");
             startPosition = rectTransform.anchoredPosition;
             startParent = transform.parent;
+            transform.localScale = Vector3.one;
 
             canvasGroup.blocksRaycasts = false;
 
@@ -50,13 +50,12 @@ namespace BlockBlast.Piece
             if (piece.CanPlace())
             {
                 piece.Place();
-
-                // TODO
-                // PiecePool.Release(piece);
             }
             else
             {
                 rectTransform.anchoredPosition = startPosition;
+                
+                transform.localScale = Vector3.one * .6f;
             }
         }
     }
