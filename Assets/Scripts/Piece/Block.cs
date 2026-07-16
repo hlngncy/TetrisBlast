@@ -10,9 +10,6 @@ using UnityEngine.UI;
 
         public Tile CurrentTile => currentTile;
 
-        public bool IsOnValidTile =>
-            currentTile != null && !currentTile.IsOccupied;
-
         public void Initialize(PieceType pieceType)
         {
             image.color = PieceColor.GetColor(pieceType);

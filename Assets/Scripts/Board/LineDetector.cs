@@ -9,7 +9,6 @@ public class LineDetector : MonoBehaviour
     {
         HashSet<Tile> completedTiles = new();
 
-        // Horizontal
         for (int y = 0; y < board.Height; y++)
         {
             bool full = true;
@@ -30,7 +29,6 @@ public class LineDetector : MonoBehaviour
             }
         }
 
-        // Vertical
         for (int x = 0; x < board.Width; x++)
         {
             bool full = true;

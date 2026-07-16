@@ -6,6 +6,9 @@ public class PieceTray : MonoBehaviour
     [SerializeField] private RectTransform[] slots;
     [SerializeField] private PieceGenerator _generator;
 
+    private bool rotated;
+    private float holdTimer;
+
     private Piece[] pieces;
 
     public int SlotCount => slots.Length;
@@ -54,10 +57,5 @@ public class PieceTray : MonoBehaviour
         }
 
         return true;
-    }
-    
-    public RectTransform GetSlot(int slotIndex)
-    {
-        return slots[slotIndex];
     }
 }
