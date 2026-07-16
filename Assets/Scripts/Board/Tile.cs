@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -7,6 +8,11 @@ using UnityEngine.UI;
         public Vector2Int Coordinate { get; private set; }
         
         public bool IsOccupied { get; private set; }
+
+        private void Awake()
+        {
+            EventBus.Subscribe<GameStartedEvent>(Clear);
+        }
 
         public void Occupy(PieceType pieceType)
         {
@@ -18,5 +24,10 @@ using UnityEngine.UI;
         {
             image.color = Color.white;
             IsOccupied = false;
+        }
+
+        public void Clear(GameStartedEvent gameStartedEvent)
+        {
+            Unoccupy();
         }
     }

@@ -1,4 +1,5 @@
 
+using System;
 using UnityEngine;
 
 public class PieceGenerator : MonoBehaviour
@@ -8,10 +9,30 @@ public class PieceGenerator : MonoBehaviour
 
     private void Start()
     {
+        EventBus.Subscribe<GameStartedEvent>(Initialize);
+        EventBus.Subscribe<GameOverEvent>(ClearTray);
+        EventBus.Subscribe<PiecePlacedEvent>(ReleasePiece);
+    }
+
+    private void Initialize(GameStartedEvent gameStartedEvent)
+    {
         FillTray();
     }
 
-    public void FillTray()
+    private void ClearTray(GameOverEvent gameOverEvent)
+    {
+        Debug.Log("cleartray");
+        for (int i = 0; i < 3; i++)
+        {
+            if (pieceTray.GetPiece(i) != null)
+            {
+                piecePool.Release(pieceTray.GetPiece(i));
+                pieceTray.RemovePiece(i);
+            }
+        }
+    }
+    
+    private void FillTray()
     {
         for (int i = 0; i < pieceTray.SlotCount; i++)
         {
@@ -30,15 +51,14 @@ public class PieceGenerator : MonoBehaviour
             return;
 
         pieceTray.SetPiece(slotIndex, piece);
-        piece.Placed.AddListener(ReleasePiece);
     }
 
-    private void ReleasePiece(int slotIndex)
+    private void ReleasePiece(PiecePlacedEvent e)
     {
-        Piece piece = pieceTray.GetPiece(slotIndex);
+        Piece piece = pieceTray.GetPiece(e.SlotIndex);
+        Debug.Log( piece == null);
         piecePool.Release(piece);
-        pieceTray.RemovePiece(slotIndex);
-        piece.Placed.RemoveListener(ReleasePiece);
+        pieceTray.RemovePiece(e.SlotIndex);
         if (pieceTray.IsSlotsEmpty())
         {
             FillTray();

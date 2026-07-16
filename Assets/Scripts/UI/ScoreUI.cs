@@ -15,13 +15,19 @@ public class ScoreUI : MonoBehaviour
     {
         highScoreText.text = PlayerPrefs.GetInt("HighScore").ToString();
         scoreText.text = "0";
-        scoreManager.OnScoreChanged.AddListener(OnScoreChanged);
+        EventBus.Subscribe<ScoreChangedEvent>(OnScoreChanged);
+        EventBus.Subscribe<GameOverEvent>(OnGameEnd);
     }
 
-    private void OnScoreChanged(int score)
+    private void OnScoreChanged(ScoreChangedEvent score)
     {
-        scoreText.text = score.ToString();
+        scoreText.text = score.Score.ToString();
     }
-    
+
+    private void OnGameEnd(GameOverEvent gameOverEvent)
+    {
+        highScoreText.text = PlayerPrefs.GetInt("HighScore").ToString();
+        scoreText.text = "0";
+    }
     
 }

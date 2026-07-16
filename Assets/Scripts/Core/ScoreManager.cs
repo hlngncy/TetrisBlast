@@ -15,31 +15,43 @@ public class ScoreManager : MonoBehaviour
 
     private void Start()
     {
+        EventBus.Subscribe<GameStartedEvent>(Initialize);
+    }
+
+    private void Initialize(GameStartedEvent gameStartedEvent)
+    {
         _highScore = PlayerPrefs.GetInt("HighScore");
+        EventBus.Subscribe<PiecePlacedEvent>(AddPlacementScore);
+        EventBus.Subscribe<LinesClearedEvent>(AddLineScore);
+        EventBus.Subscribe<GameOverEvent>(OnGameEnd);
     }
 
-    public void AddPlacementScore(int blockCount)
+    private void AddPlacementScore(PiecePlacedEvent e)
     {
-        AddScore(blockCount * scorePerBlock);
+        AddScore(PieceDefinition.GetPlacementScore() * scorePerBlock);
     }
 
-    public void AddLineScore()
+    private void AddLineScore(LinesClearedEvent e)
     {
-        AddScore(scorePerTile);
+        AddScore(scorePerTile * e.TileCount);
     }
 
     private void AddScore(int amount)
     {
-        Debug.Log($"Adding score {amount} / {Score}");
         Score += amount;
-        OnScoreChanged?.Invoke(Score);
+        EventBus.Publish(new ScoreChangedEvent(Score));
         if(Score > _highScore)
             PlayerPrefs.SetInt("HighScore", Score);
     }
 
-    public void ResetScore()
+    private void ResetScore()
     {
         Score = 0;
         OnScoreChanged?.Invoke(Score);
+    }
+
+    private void OnGameEnd(GameOverEvent gameOverEvent)
+    {
+        ResetScore();
     }
 }

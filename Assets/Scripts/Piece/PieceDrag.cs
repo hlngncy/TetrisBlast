@@ -18,7 +18,6 @@ public class PieceDrag : MonoBehaviour,
     private Vector2 _startPosition;
 
     private bool _isDragging;
-    private bool _rotated;
     private float _holdTimer;
 
     private Vector2 _lastPointerPosition;
@@ -64,7 +63,6 @@ public class PieceDrag : MonoBehaviour,
     public void OnBeginDrag(PointerEventData eventData)
     {
         _isDragging = true;
-        _rotated = false;
         _holdTimer = 0f;
 
         _lastPointerPosition = eventData.position;

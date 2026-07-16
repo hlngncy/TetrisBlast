@@ -1,3 +1,5 @@
+using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SocialPlatforms.Impl;
@@ -7,22 +9,33 @@ public class BoardCoordinator : MonoBehaviour
     [SerializeField] private BoardView board;
     [SerializeField] private LineDetector lineDetector;
     [SerializeField] private PieceTray pieceTray;
-    [SerializeField] private ScoreManager scoreManager;
 
-    public void PlacePiece(int piece)
+    private void Start()
     {
-        scoreManager.AddPlacementScore(PieceDefinition.GetPlacementScore());
+        EventBus.Subscribe<PiecePlacedEvent>(PlacePiece);
+    }
+
+    public void PlacePiece(PiecePlacedEvent piecePlacedEvent)
+    {
         List<Tile> completedTiles = lineDetector.FindCompletedLines();
         foreach (Tile tile in completedTiles)
         {
             tile.Unoccupy();
-            scoreManager.AddLineScore();
         }
+        
+        if(completedTiles.Count != 0)
+            EventBus.Publish(new LinesClearedEvent(completedTiles.Count));
         
         if (!HasAnyMove())
         {
-            Debug.Log("GAME OVER");
+            StartCoroutine(EndGame());
         }
+    }
+
+    IEnumerator EndGame()
+    {
+        yield return new WaitForSeconds(0.5f);
+        EventBus.Publish(new GameOverEvent());
     }
 
     public bool HasAnyMove()

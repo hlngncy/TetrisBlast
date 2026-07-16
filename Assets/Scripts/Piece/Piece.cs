@@ -12,34 +12,31 @@ using UnityEngine.UI;
         
         public int SlotIndex { get; set; }
         public PieceType PieceType => pieceType;
-        public UnityEvent<int> Placed = new ();
         public IReadOnlyList<Vector2Int> Shape => shape;
         
-        private BoardCoordinator _boardCoordinator;
         private GraphicRaycaster _raycaster;
         private RectTransform _rectTransform;
+        private int _slotIndex;
 
         private void Awake()
         {
             _raycaster = GameObject.FindGameObjectWithTag("Canvas").GetComponent<GraphicRaycaster>();
-            _boardCoordinator = GameObject.FindGameObjectWithTag("BoardCoordinator").GetComponent<BoardCoordinator>();
             _rectTransform = GetComponent<RectTransform>();
+            
             
             foreach (Block block in blocks)
             {
                 block.Initialize(pieceType);
             }
-            
-            Placed.AddListener(_boardCoordinator.PlacePiece);
         }
 
         public void Place()
         {
             foreach (Block block in blocks)
             {
-                block.CurrentTile.Occupy(pieceType);
+                block.Occupy();
             }
-            Placed.Invoke(SlotIndex);
+            EventBus.Publish(new  PiecePlacedEvent(this, SlotIndex));
         }
 
         public bool CanPlace()

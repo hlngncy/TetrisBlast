@@ -1,4 +1,5 @@
 
+using System;
 using UnityEngine;
 
 public class PieceTray : MonoBehaviour
@@ -58,5 +59,10 @@ public class PieceTray : MonoBehaviour
         }
 
         return true;
+    }
+
+    public void Reset()
+    {
+        pieces = new Piece[slots.Length];
     }
 }

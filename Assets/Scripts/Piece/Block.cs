@@ -6,13 +6,21 @@ using UnityEngine.UI;
     public class Block : MonoBehaviour
     {
         [SerializeField] private Image image;
-        private Tile currentTile;
+        private Tile _currentTile;
 
-        public Tile CurrentTile => currentTile;
+        public Tile CurrentTile => _currentTile;
+        
+        private PieceType _pieceType;
 
         public void Initialize(PieceType pieceType)
         {
             image.color = PieceDefinition.GetColor(pieceType);
+            _pieceType = pieceType;
+        }
+
+        public void Occupy()
+        {
+            _currentTile.Occupy(_pieceType);
         }
 
         public void UpdateCurrentTile(GraphicRaycaster raycaster)
@@ -34,13 +42,13 @@ using UnityEngine.UI;
 
             raycaster.Raycast(pointerData, results);
 
-            currentTile = null;
+            _currentTile = null;
 
             foreach (RaycastResult result in results)
             {
                 if (result.gameObject.TryGetComponent(out Tile tile))
                 {
-                    currentTile = tile;
+                    _currentTile = tile;
                     return;
                 }
             }
