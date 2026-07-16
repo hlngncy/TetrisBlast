@@ -1,8 +1,6 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-namespace BlockBlast.Piece
-{
     [RequireComponent(typeof(CanvasGroup))]
     public class PieceDrag : MonoBehaviour,
         IBeginDragHandler,
@@ -59,4 +57,3 @@ namespace BlockBlast.Piece
             }
         }
     }
-}

@@ -1,18 +1,22 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class Board : MonoBehaviour
 {
-    // Start is called before the first frame update
-    void Start()
+    [SerializeField] private int width = 8;
+    [SerializeField] private int height = 8;
+
+    private Tile[,] tiles;
+
+    public int Width => width;
+    public int Height => height;
+
+    public void Initialize(Tile[,] boardTiles)
     {
-        
+        tiles = boardTiles;
     }
 
-    // Update is called once per frame
-    void Update()
+    public Tile GetTile(int x, int y)
     {
-        
+        return tiles[x, y];
     }
 }

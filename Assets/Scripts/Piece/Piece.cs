@@ -4,8 +4,6 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
 
-namespace BlockBlast.Piece
-{
     public class Piece : MonoBehaviour
     {
         [SerializeField] private PieceType pieceType;
@@ -17,6 +15,8 @@ namespace BlockBlast.Piece
         public PieceType PieceType => pieceType;
 
         public UnityEvent<int> Placed = new ();
+        
+        private BoardCoordinator _boardCoordinator;
 
         private void Awake()
         {
@@ -25,6 +25,8 @@ namespace BlockBlast.Piece
             {
                 block.Initialize(pieceType);
             }
+            _boardCoordinator = GameObject.FindGameObjectWithTag("BoardCoordinator").GetComponent<BoardCoordinator>();
+            Placed.AddListener(_boardCoordinator.PlacePiece);
         }
 
         public void Place()
@@ -52,4 +54,3 @@ namespace BlockBlast.Piece
             return true;
         }
     }
-}

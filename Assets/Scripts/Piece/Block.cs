@@ -1,11 +1,8 @@
 using System.Collections.Generic;
-using BlockBlast.Board;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-namespace BlockBlast.Piece
-{
     public class Block : MonoBehaviour
     {
         [SerializeField] private Image image;
@@ -52,4 +49,3 @@ namespace BlockBlast.Piece
             }
         }
     }
-}

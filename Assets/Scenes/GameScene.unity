@@ -238,9 +238,11 @@ GameObject:
   - component: {fileID: 437854279}
   - component: {fileID: 437854278}
   - component: {fileID: 437854277}
+  - component: {fileID: 437854281}
+  - component: {fileID: 437854282}
   m_Layer: 5
   m_Name: Board
-  m_TagString: Untagged
+  m_TagString: BoardCoordinator
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -342,6 +344,32 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 437854275}
   m_CullTransparentMesh: 1
+--- !u!114 &437854281
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 437854275}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfda1d71883e84975be1f3112bac6a6d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  lineDetector: {fileID: 437854282}
+--- !u!114 &437854282
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 437854275}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 439037aed481f4a668da7c22fb034d43, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  board: {fileID: 437854277}
 --- !u!1 &568132195
 GameObject:
   m_ObjectHideFlags: 0
@@ -842,6 +870,7 @@ MonoBehaviour:
   - {fileID: 637074653}
   - {fileID: 568132196}
   - {fileID: 1472078749}
+  _generator: {fileID: 0}
 --- !u!114 &1291312381
 MonoBehaviour:
   m_ObjectHideFlags: 0

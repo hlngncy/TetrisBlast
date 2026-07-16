@@ -1,17 +1,18 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace BlockBlast.Board
-{
     public class BoardView : MonoBehaviour
     {
         [Header("Board")]
-        [SerializeField] private int width = 10;
+        [SerializeField] private int width = 8;
         [SerializeField] private int height = 8;
 
         [Header("References")]
         [SerializeField] private GridLayoutGroup gridLayout;
         [SerializeField] private Tile tilePrefab;
+        
+        public int Width => width;
+        public int Height => height;
 
         private Tile[,] tiles;
 
@@ -39,5 +40,9 @@ namespace BlockBlast.Board
                 }
             }
         }
+        
+        public Tile GetTile(int x, int y)
+        {
+            return tiles[x, y];
+        }
     }
-}

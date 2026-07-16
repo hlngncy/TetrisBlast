@@ -1,8 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace BlockBlast.Board
-{
     public class Tile : MonoBehaviour
     {
         [SerializeField] Image image;
@@ -22,4 +20,3 @@ namespace BlockBlast.Board
             IsOccupied = false;
         }
     }
-}
