@@ -88,4 +88,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5cbae447b57924d81b34c41aafea94b1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  rectTransform: {fileID: 5146093855369767241}
+  image: {fileID: 9015299888652960112}

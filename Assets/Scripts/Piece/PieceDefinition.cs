@@ -16,3 +16,9 @@ public class PieceDefinition : MonoBehaviour
         
     }
 }
+
+public enum PieceType{
+    L,
+    Square,
+    Straight,
+    Triangle,}
