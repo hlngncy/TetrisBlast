@@ -140,7 +140,8 @@ TextureImporter:
     edges: []
     weights: []
     secondaryTextures: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      BlockBlast_CaseStudy_Antlerex_0: 4182770434098566042
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
