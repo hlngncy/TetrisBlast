@@ -74,3 +74,7 @@ public readonly struct GameStartedEvent
 public readonly struct GameOverEvent
 {
 }
+
+public readonly struct ShuffleEvent
+{
+}

@@ -28,7 +28,6 @@ public class GameOverPanel : MonoBehaviour
 
     public void OnGameOver(GameOverEvent gameOverEvent)
     {
-        Debug.Log("GameOver 1");
         canvasGroup.alpha = 0;
         gameObject.SetActive(true);
         canvasGroup.DOFade(1, 0.3f);

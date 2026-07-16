@@ -12,6 +12,7 @@ public class PieceGenerator : MonoBehaviour
         EventBus.Subscribe<GameStartedEvent>(Initialize);
         EventBus.Subscribe<GameOverEvent>(ClearTray);
         EventBus.Subscribe<PiecePlacedEvent>(ReleasePiece);
+        EventBus.Subscribe<ShuffleEvent>(Shuffle);
     }
 
     private void Initialize(GameStartedEvent gameStartedEvent)
@@ -21,7 +22,6 @@ public class PieceGenerator : MonoBehaviour
 
     private void ClearTray(GameOverEvent gameOverEvent)
     {
-        Debug.Log("cleartray");
         for (int i = 0; i < 3; i++)
         {
             if (pieceTray.GetPiece(i) != null)
@@ -29,7 +29,22 @@ public class PieceGenerator : MonoBehaviour
                 piecePool.Release(pieceTray.GetPiece(i));
                 pieceTray.RemovePiece(i);
             }
-        }
+        } 
+        pieceTray.Reset();
+    }
+
+    private void Shuffle(ShuffleEvent gameOverEvent)
+    {
+        for (int i = 0; i < 3; i++)
+        {
+            if (pieceTray.GetPiece(i) != null)
+            {
+                piecePool.Release(pieceTray.GetPiece(i));
+                pieceTray.RemovePiece(i);
+            }
+        } 
+        pieceTray.Reset();
+        FillTray();
     }
     
     private void FillTray()
@@ -56,7 +71,6 @@ public class PieceGenerator : MonoBehaviour
     private void ReleasePiece(PiecePlacedEvent e)
     {
         Piece piece = pieceTray.GetPiece(e.SlotIndex);
-        Debug.Log( piece == null);
         piecePool.Release(piece);
         pieceTray.RemovePiece(e.SlotIndex);
         if (pieceTray.IsSlotsEmpty())
