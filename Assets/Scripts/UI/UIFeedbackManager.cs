@@ -15,7 +15,7 @@ public class UIFeedbackManager : MonoBehaviour
 
     private void OnPiecePlaced(PiecePlacedEvent e)
     {
-        SpawnFeedback("+10", e.Piece.transform);
+        SpawnFeedback($"+{PieceDefinition.GetPlacementScore()*10}", e.Piece.transform);
     }
 
     private void OnLinesCleared(LinesClearedEvent e)
