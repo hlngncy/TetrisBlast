@@ -1,33 +1,56 @@
-using System;
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
-    public class Tile : MonoBehaviour
+public class Tile : MonoBehaviour
+{
+    [SerializeField] private Image image;
+    [SerializeField] private Color color;
+
+    public bool IsOccupied { get; private set; }
+
+    private RectTransform rectTransform;
+
+    private void Awake()
     {
-        [SerializeField] Image image;
-        public Vector2Int Coordinate { get; private set; }
-        
-        public bool IsOccupied { get; private set; }
+        rectTransform = (RectTransform)transform;
 
-        private void Awake()
-        {
-            EventBus.Subscribe<GameStartedEvent>(Clear);
-        }
-
-        public void Occupy(PieceType pieceType)
-        {
-            IsOccupied = true;
-            image.color = PieceDefinition.GetColor(pieceType);
-        }
-
-        public void Unoccupy()
-        {
-            image.color = Color.white;
-            IsOccupied = false;
-        }
-
-        public void Clear(GameStartedEvent gameStartedEvent)
-        {
-            Unoccupy();
-        }
+        EventBus.Subscribe<GameStartedEvent>(Clear);
     }
+
+    private void OnDestroy()
+    {
+        EventBus.Unsubscribe<GameStartedEvent>(Clear);
+    }
+
+    public void Occupy(PieceType pieceType)
+    {
+        IsOccupied = true;
+        image.color = PieceDefinition.GetColor(pieceType);
+    }
+
+    public void Unoccupy()
+    {
+        IsOccupied = false;
+
+        rectTransform.DOKill();
+
+        Sequence sequence = DOTween.Sequence();
+
+        sequence.Append(rectTransform.DOScale(1.2f, 0.08f).SetEase(Ease.OutBack));
+
+        sequence.Append(rectTransform.DOScale(0f, 0.12f).SetEase(Ease.InBack));
+
+        sequence.AppendCallback(() =>
+        {
+            image.color = color;
+        });
+
+        sequence.Append(rectTransform.DOScale(1f, 0.15f).SetEase(Ease.OutBack));
+    }
+
+    public void Clear(GameStartedEvent e)
+    {
+        Unoccupy();
+    }
+}

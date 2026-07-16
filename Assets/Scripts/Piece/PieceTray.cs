@@ -1,5 +1,6 @@
 
 using System;
+using DG.Tweening;
 using UnityEngine;
 
 public class PieceTray : MonoBehaviour
@@ -26,11 +27,18 @@ public class PieceTray : MonoBehaviour
 
         RectTransform rect = piece.GetComponent<RectTransform>();
 
+        rect.DOKill();
+
         rect.SetParent(slots[slotIndex], false);
 
         rect.anchoredPosition = Vector2.zero;
         rect.localRotation = Quaternion.identity;
-        rect.localScale = Vector3.one * .6f;
+
+        rect.localScale = Vector3.zero;
+
+        // Pop animasyonu
+        rect.DOScale(0.6f, 0.2f)
+            .SetEase(Ease.OutBack);
 
         piece.SlotIndex = slotIndex;
     }

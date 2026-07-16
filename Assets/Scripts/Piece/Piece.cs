@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
@@ -57,11 +58,18 @@ using UnityEngine.UI;
         
         public void Rotate90()
         {
-            _rectTransform.Rotate(0f, 0f, -90f);
             for (int i = 0; i < shape.Length; i++)
             {
                 Vector2Int p = shape[i];
                 shape[i] = new Vector2Int(-p.y, p.x);
             }
+
+            _rectTransform.DOKill();
+
+            _rectTransform.DORotate(
+                    new Vector3(0f, 0f, _rectTransform.eulerAngles.z - 90f),
+                    0.18f,
+                    RotateMode.FastBeyond360)
+                .SetEase(Ease.OutBack);
         }
     }

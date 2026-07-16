@@ -1,3 +1,4 @@
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -18,15 +19,15 @@ public class PieceDrag : MonoBehaviour,
     private Vector2 _startPosition;
 
     private bool _isDragging;
+    private bool _isShaking;
     private float _holdTimer;
 
     private Vector2 _lastPointerPosition;
 
     private void Awake()
     {
-        _rectTransform = (RectTransform)transform;
-        _canvasGroup = GetComponent<CanvasGroup>();
         _rectTransform = GetComponent<RectTransform>();
+        _canvasGroup = GetComponent<CanvasGroup>();
         _piece = GetComponent<Piece>();
 
         _canvas = GameObject.FindGameObjectWithTag("Canvas").GetComponent<Canvas>();
@@ -34,7 +35,7 @@ public class PieceDrag : MonoBehaviour,
 
     private void Update()
     {
-        if (!_isDragging)
+        if (!_isDragging || _isShaking)
             return;
 
         Vector2 currentPointerPosition = Input.mousePosition;
@@ -47,10 +48,8 @@ public class PieceDrag : MonoBehaviour,
 
             if (_holdTimer >= rotateDelay)
             {
-                _piece.Rotate90();
-
-                // Yeni bekleme süresini başlat
                 _holdTimer = 0f;
+                PlayShakeThenRotate();
             }
         }
         else
@@ -69,7 +68,7 @@ public class PieceDrag : MonoBehaviour,
 
         _startPosition = _rectTransform.anchoredPosition;
 
-        transform.localScale = Vector3.one;
+        transform.DOScale(1, .3f);
 
         _canvasGroup.blocksRaycasts = false;
         transform.SetAsLastSibling();
@@ -83,6 +82,9 @@ public class PieceDrag : MonoBehaviour,
     public void OnEndDrag(PointerEventData eventData)
     {
         _isDragging = false;
+        _isShaking = false;
+
+        transform.DOKill();
 
         _canvasGroup.blocksRaycasts = true;
 
@@ -92,8 +94,50 @@ public class PieceDrag : MonoBehaviour,
         }
         else
         {
-            _rectTransform.anchoredPosition = _startPosition;
-            transform.localScale = Vector3.one * 0.6f;
+            TurnToTray();
         }
+    }
+
+    private void TurnToTray()
+    {
+        transform.DOKill();
+
+        Sequence sequence = DOTween.Sequence();
+
+        sequence.Join(
+            _rectTransform
+                .DOAnchorPos(_startPosition, 0.2f)
+                .SetEase(Ease.OutBack));
+
+        sequence.Join(
+            transform
+                .DOScale(0.6f, 0.2f)
+                .SetEase(Ease.OutBack));
+    }
+
+    private void PlayShakeThenRotate()
+    {
+        _isShaking = true;
+
+        transform.DOKill();
+
+        Sequence sequence = DOTween.Sequence();
+
+        sequence.Append(transform.DOScale(1.08f, 0.05f));
+
+        sequence.Join(transform.DOShakeRotation(
+            duration: 0.08f,
+            strength: new Vector3(0, 0, 8f),
+            vibrato: 20,
+            randomness: 90,
+            fadeOut: true));
+
+        sequence.Append(transform.DOScale(1f, 0.05f));
+
+        sequence.OnComplete(() =>
+        {
+            _piece.Rotate90();
+            _isShaking = false;
+        });
     }
 }

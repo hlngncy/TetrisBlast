@@ -7,15 +7,20 @@ public static class PieceDefinition
         switch (pieceType)
         {
             case PieceType.L:
-                return Color.blue;
+                return new Color32(0, 238, 255, 255);      // Electric Cyan
+
             case PieceType.Square:
-                return Color.red;
+                return new Color32(255, 64, 64, 255);      // Neon Red
+
             case PieceType.Straight:
-                return Color.green;
+                return new Color32(57, 255, 20, 255);      // Neon Green
+
             case PieceType.Triangle:
-                return Color.yellow;
+                return new Color32(255, 225, 0, 255);      // Bright Yellow
+
+            default:
+                return Color.white;
         }
-        return Color.white;
     }
 
     public static int GetPlacementScore()
