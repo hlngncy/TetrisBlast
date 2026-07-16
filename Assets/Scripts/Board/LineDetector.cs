@@ -4,6 +4,7 @@ using UnityEngine;
 public class LineDetector : MonoBehaviour
 {
     [SerializeField] private BoardView board;
+    
 
     public List<Tile> FindCompletedLines()
     {

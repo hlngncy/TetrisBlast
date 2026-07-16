@@ -12,7 +12,7 @@ using UnityEngine.UI;
 
         public void Initialize(PieceType pieceType)
         {
-            image.color = PieceColor.GetColor(pieceType);
+            image.color = PieceDefinition.GetColor(pieceType);
         }
 
         public void UpdateCurrentTile(GraphicRaycaster raycaster)

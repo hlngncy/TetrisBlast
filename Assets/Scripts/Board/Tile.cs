@@ -11,7 +11,7 @@ using UnityEngine.UI;
         public void Occupy(PieceType pieceType)
         {
             IsOccupied = true;
-            image.color = PieceColor.GetColor(pieceType);
+            image.color = PieceDefinition.GetColor(pieceType);
         }
 
         public void Unoccupy()

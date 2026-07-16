@@ -1,18 +1,22 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SocialPlatforms.Impl;
 
 public class BoardCoordinator : MonoBehaviour
 {
     [SerializeField] private BoardView board;
     [SerializeField] private LineDetector lineDetector;
     [SerializeField] private PieceTray pieceTray;
+    [SerializeField] private ScoreManager scoreManager;
 
     public void PlacePiece(int piece)
     {
+        scoreManager.AddPlacementScore(PieceDefinition.GetPlacementScore());
         List<Tile> completedTiles = lineDetector.FindCompletedLines();
         foreach (Tile tile in completedTiles)
         {
             tile.Unoccupy();
+            scoreManager.AddLineScore();
         }
         
         if (!HasAnyMove())
@@ -47,7 +51,7 @@ public class BoardCoordinator : MonoBehaviour
         {
             int x = originX + offset.x;
             int y = originY + offset.y;
-            Debug.Log($"Can fit: {piece.name} at ({x}, {y})");
+            
             if (x < 0 || x >= board.Width)
                 return false;
 
