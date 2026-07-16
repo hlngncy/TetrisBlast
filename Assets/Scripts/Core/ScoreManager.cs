@@ -16,14 +16,15 @@ public class ScoreManager : MonoBehaviour
     private void Start()
     {
         EventBus.Subscribe<GameStartedEvent>(Initialize);
+        EventBus.Subscribe<PiecePlacedEvent>(AddPlacementScore);
+        EventBus.Subscribe<LinesClearedEvent>(AddLineScore);
+        EventBus.Subscribe<GameOverEvent>(OnGameEnd);
     }
 
     private void Initialize(GameStartedEvent gameStartedEvent)
     {
+        ResetScore();
         _highScore = PlayerPrefs.GetInt("HighScore");
-        EventBus.Subscribe<PiecePlacedEvent>(AddPlacementScore);
-        EventBus.Subscribe<LinesClearedEvent>(AddLineScore);
-        EventBus.Subscribe<GameOverEvent>(OnGameEnd);
     }
 
     private void AddPlacementScore(PiecePlacedEvent e)
@@ -47,7 +48,7 @@ public class ScoreManager : MonoBehaviour
     private void ResetScore()
     {
         Score = 0;
-        OnScoreChanged?.Invoke(Score);
+        EventBus.Publish(new ScoreChangedEvent(Score));
     }
 
     private void OnGameEnd(GameOverEvent gameOverEvent)
