@@ -1,11 +1,18 @@
 using UnityEngine;
 
-public class TileView : MonoBehaviour
+namespace BlockBlast.Board
 {
-    public Vector2Int Coordinate { get; private set; }
-
-    public void Initialize(int x, int y)
+    public class TileView : MonoBehaviour
     {
-        Coordinate = new Vector2Int(x, y);
+        [SerializeField] private RectTransform rectTransform;
+
+        public RectTransform RectTransform => rectTransform;
+
+        public Vector2Int Coordinate { get; private set; }
+
+        public void Initialize(Vector2Int coordinate)
+        {
+            Coordinate = coordinate;
+        }
     }
 }
