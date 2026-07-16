@@ -1,0 +1,51 @@
+using DG.Tweening;
+using UnityEngine;
+
+public class UIFeedbackManager : MonoBehaviour
+{
+    [SerializeField] private FloatingPointPool pool;
+    [SerializeField] private RectTransform textRoot;
+    [SerializeField] private RectTransform boardRoot;
+
+    private void Awake()
+    {
+        EventBus.Subscribe<PiecePlacedEvent>(OnPiecePlaced);
+        EventBus.Subscribe<LinesClearedEvent>(OnLinesCleared);
+    }
+
+    private void OnPiecePlaced(PiecePlacedEvent e)
+    {
+        SpawnFeedback("+10", e.Piece.transform);
+    }
+
+    private void OnLinesCleared(LinesClearedEvent e)
+    {
+        SpawnFeedback($"Awesome!");
+        ShakeGameplay();
+    }
+
+    private void ShakeGameplay()
+    {
+        boardRoot.DOKill();
+
+        boardRoot.DOShakeAnchorPos(
+            0.18f,
+            15f,
+            25,
+            90,
+            true,
+            true);
+    }
+
+    private void SpawnFeedback(string text, Transform parent = null)
+    {
+        FloatingPoint point = pool.Get();
+
+        if(parent == null)
+            point.transform.SetParent(textRoot, false);
+        else 
+            point.transform.localPosition = parent.transform.localPosition;
+
+        point.Play(text);
+    }
+}

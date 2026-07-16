@@ -76,6 +76,7 @@ public class Piece : MonoBehaviour
                 0.18f,
                 RotateMode.FastBeyond360)
             .SetEase(Ease.OutBack);
+        EventBus.Publish(new PieceRotateEvent());
     }
 
     public IEnumerable<Vector2Int[]> GetAllRotations()

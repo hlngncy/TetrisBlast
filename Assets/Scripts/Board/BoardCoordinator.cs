@@ -45,17 +45,6 @@ public class BoardCoordinator : MonoBehaviour
     
     private bool HasAnyMove()
     {
-        for (int y = 0; y < board.Height; y++)
-        {
-            string row = "";
-
-            for (int x = 0; x < board.Width; x++)
-            {
-                row += board.GetTile(x, y).IsOccupied ? "1 " : "0 ";
-            }
-
-            Debug.Log(row);
-        }
         foreach (Piece piece in pieceTray.Pieces)
         {
             if (piece == null)
@@ -92,13 +81,9 @@ public class BoardCoordinator : MonoBehaviour
 
             Tile tile = board.GetTile(x, y);
 
-            Debug.Log($"({x},{y}) -> Occupied = {tile.IsOccupied}");
-
             if (tile.IsOccupied)
                 return false;
         }
-
-        Debug.Log($"FIT -> {piece.PieceType} ({originX},{originY})");
 
         return true;
     }

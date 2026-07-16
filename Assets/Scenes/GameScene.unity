@@ -657,7 +657,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.03137037, y: 0.38000003}
   m_AnchorMax: {x: 0.9473334, y: 0.8952918}
-  m_AnchoredPosition: {x: 5.238159, y: -0.5550537}
+  m_AnchoredPosition: {x: 5.238037, y: -0.5550537}
   m_SizeDelta: {x: 1.794, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &437854277
@@ -1881,6 +1881,41 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 49eb73cd8907547a0b3df1ea474299ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!1 &1230608431
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1230608432}
+  m_Layer: 5
+  m_Name: PointRoot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1230608432
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1230608431}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1482361052}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -10, y: 572}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1291312375
 GameObject:
   m_ObjectHideFlags: 0
@@ -1921,7 +1956,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.03137037, y: 0.1334375}
   m_AnchorMax: {x: 0.9575186, y: 0.32627097}
-  m_AnchoredPosition: {x: -0.2623291, y: 1.5}
+  m_AnchoredPosition: {x: -0.26245117, y: 1.5}
   m_SizeDelta: {x: -8.96, y: -1.8827057}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1291312377
@@ -2244,7 +2279,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 61.85
+  m_fontSize: 53.9
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -2440,6 +2475,7 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 8a446a153f8674483ae5cc941d33f00b, type: 3}
   - {fileID: 8300000, guid: 3dd8645f5ee0c4570973ca9e9ae75a84, type: 3}
   - {fileID: 8300000, guid: 8636bee2f05a942a3b897d0365e5d9b9, type: 3}
+  - {fileID: 8300000, guid: 2b0234fd2c035427f84dc094269ccc9f, type: 3}
   audioSource: {fileID: 1347544034}
 --- !u!1 &1399730552
 GameObject:
@@ -2665,6 +2701,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1482361052}
+  - component: {fileID: 1482361054}
+  - component: {fileID: 1482361053}
   m_Layer: 5
   m_Name: Ingame
   m_TagString: Untagged
@@ -2689,6 +2727,7 @@ RectTransform:
   - {fileID: 698400528}
   - {fileID: 437854276}
   - {fileID: 1291312376}
+  - {fileID: 1230608432}
   m_Father: {fileID: 1595438248}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -2696,6 +2735,35 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1482361053
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1482361051}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 590a03bf8b3804f6a9007f3f289aa626, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  prefab: {fileID: -1815236124736152507, guid: 6d533612b7c00426d94c510820252f17, type: 3}
+  count: 10
+--- !u!114 &1482361054
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1482361051}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4084f84c65bbe47e6ba4d87584e150e5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  pool: {fileID: 1482361053}
+  textRoot: {fileID: 1230608432}
+  boardRoot: {fileID: 437854276}
 --- !u!1 &1595438247
 GameObject:
   m_ObjectHideFlags: 0

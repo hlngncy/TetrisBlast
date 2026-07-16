@@ -78,3 +78,6 @@ public readonly struct GameOverEvent
 public readonly struct ShuffleEvent
 {
 }
+public readonly struct PieceRotateEvent
+{
+}

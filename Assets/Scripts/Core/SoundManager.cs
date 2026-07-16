@@ -12,6 +12,7 @@ public class SoundManager : MonoBehaviour
         EventBus.Subscribe<PiecePlacedEvent>(OnPiecePlaced);
         EventBus.Subscribe<LinesClearedEvent>(OnLineCleared);
         EventBus.Subscribe<ShuffleEvent>(OnShuffleEvent);
+        EventBus.Subscribe<PieceRotateEvent>(OnShapeRotate);
     }
 
     private void OnShuffleEvent(ShuffleEvent obj)
@@ -33,6 +34,11 @@ public class SoundManager : MonoBehaviour
     {
         audioSource.PlayOneShot(clips[(int)AudioType.GameOver]);
     }
+
+    private void OnShapeRotate(PieceRotateEvent pieceRotateEvent)
+    {
+        audioSource.PlayOneShot(clips[(int)AudioType.PieceRotated]);
+    }
 }
 
 enum AudioType
@@ -40,5 +46,6 @@ enum AudioType
     Shuffle = 0,
     LineCleared = 1,
     PiecePlaced = 2,
-    GameOver = 3
+    GameOver = 3,
+    PieceRotated = 4,
 }
