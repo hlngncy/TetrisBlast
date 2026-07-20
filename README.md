@@ -4,7 +4,7 @@
 
 This project is a polished Block Blast style puzzle game developed in Unity.
 
-The primary goal of the project was not only recreating the gameplay loop, but also building a clean, modular and scalable architecture suitable for future expansion.
+The primary goal of the project was not only recreating the gameplay loop, but also building a clean, modular and scalable architecture suitable for future expansion in limited time.
 
 ---
 
