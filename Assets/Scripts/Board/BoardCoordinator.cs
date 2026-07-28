@@ -7,6 +7,7 @@ public class BoardCoordinator : MonoBehaviour
     [SerializeField] private BoardView board;
     [SerializeField] private LineDetector lineDetector;
     [SerializeField] private PieceTray pieceTray;
+    [SerializeField] private ComboManager comboManager;
 
     private void Start()
     {
@@ -28,8 +29,11 @@ public class BoardCoordinator : MonoBehaviour
         }
 
         if (completedTiles.Count > 0)
+        {
             EventBus.Publish(new LinesClearedEvent(completedTiles.Count));
+        }
 
+        comboManager.RegisterTurn(completedTiles.Count);
         StartCoroutine(CheckGameOver());
     }
 

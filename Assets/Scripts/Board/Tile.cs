@@ -62,6 +62,7 @@ public class Tile : MonoBehaviour
 
     public void UnHighlight()
     {
-        image.color = color;
+        if (!IsOccupied)
+            image.color = color;
     }
 }

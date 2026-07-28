@@ -753,6 +753,7 @@ MonoBehaviour:
   board: {fileID: 437854277}
   lineDetector: {fileID: 437854282}
   pieceTray: {fileID: 1291312380}
+  comboManager: {fileID: 1482361055}
 --- !u!114 &437854282
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2703,6 +2704,7 @@ GameObject:
   - component: {fileID: 1482361052}
   - component: {fileID: 1482361054}
   - component: {fileID: 1482361053}
+  - component: {fileID: 1482361055}
   m_Layer: 5
   m_Name: Ingame
   m_TagString: Untagged
@@ -2764,6 +2766,19 @@ MonoBehaviour:
   pool: {fileID: 1482361053}
   textRoot: {fileID: 1230608432}
   boardRoot: {fileID: 437854276}
+--- !u!114 &1482361055
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1482361051}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49756abb965224d5bb3edcbc754670df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  maxMisses: 2
 --- !u!1 &1595438247
 GameObject:
   m_ObjectHideFlags: 0
