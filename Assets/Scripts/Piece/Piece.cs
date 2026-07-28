@@ -15,9 +15,13 @@ public class Piece : MonoBehaviour
     public int SlotIndex { get; set; }
     public PieceType PieceType => pieceType;
     public IReadOnlyList<Vector2Int> Shape => currentShape;
+    
+    public bool IsRotating {get; private set;}
 
     private GraphicRaycaster raycaster;
     private RectTransform rectTransform;
+    
+    private List<Tile> _tempTiles = new List<Tile>();
 
     private void Awake()
     {
@@ -63,8 +67,30 @@ public class Piece : MonoBehaviour
         return true;
     }
 
+    public void HighlightTiles()
+    {
+        foreach (Block block in blocks)
+        {
+            block.UpdateCurrentTile(raycaster);
+
+            block.CurrentTile.Highlight();
+            _tempTiles.Add(block.CurrentTile);
+        }
+    }
+    
+    public void UnHighlightTiles()
+    {
+        if (_tempTiles.Count == 0)
+            return;
+        foreach (Tile tile in _tempTiles)
+        {
+            tile.UnHighlight();
+        }
+        _tempTiles.Clear();
+    }
     public void Rotate90()
     {
+        IsRotating = true;
         rotationIndex = (rotationIndex + 1) % rotations.Length;
         currentShape = rotations[rotationIndex];
 
@@ -75,7 +101,7 @@ public class Piece : MonoBehaviour
                 new Vector3(0, 0, rectTransform.eulerAngles.z - 90),
                 0.18f,
                 RotateMode.FastBeyond360)
-            .SetEase(Ease.OutBack);
+            .SetEase(Ease.OutBack).OnComplete((() => IsRotating = false));
         EventBus.Publish(new PieceRotateEvent());
     }
 

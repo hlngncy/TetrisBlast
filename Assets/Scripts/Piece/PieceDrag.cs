@@ -44,16 +44,23 @@ public class PieceDrag : MonoBehaviour,
 
         if (distance <= movementThreshold)
         {
+            
+            
             _holdTimer += Time.deltaTime;
 
             if (_holdTimer >= rotateDelay)
             {
                 _holdTimer = 0f;
                 PlayShakeThenRotate();
+                _piece.UnHighlightTiles();
             }
+            
+            if (_piece.CanPlace() & !_isShaking & !_piece.IsRotating)
+                _piece.HighlightTiles();
         }
         else
         {
+            _piece.UnHighlightTiles();
             _holdTimer = 0f;
             _lastPointerPosition = currentPointerPosition;
         }
@@ -138,6 +145,7 @@ public class PieceDrag : MonoBehaviour,
         {
             _piece.Rotate90();
             _isShaking = false;
+            _piece.UnHighlightTiles();
         });
     }
 }

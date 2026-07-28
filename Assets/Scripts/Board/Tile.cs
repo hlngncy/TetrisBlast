@@ -1,3 +1,4 @@
+using System.Collections;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
@@ -52,5 +53,15 @@ public class Tile : MonoBehaviour
     public void Clear(GameStartedEvent e)
     {
         Unoccupy();
+    }
+
+    public void Highlight()
+    {
+        image.color = Color.gray;
+    }
+
+    public void UnHighlight()
+    {
+        image.color = color;
     }
 }
