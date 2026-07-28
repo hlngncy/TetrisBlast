@@ -57,6 +57,16 @@ public struct LinesClearedEvent
     }
 }
 
+public struct ComboEvent
+{
+    public int ComboCount;
+
+    public ComboEvent(int comboCount)
+    {
+        ComboCount = comboCount;
+    }
+}
+
 public struct ScoreChangedEvent
 {
     public int Score;

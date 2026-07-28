@@ -22,6 +22,7 @@ public class ComboManager : MonoBehaviour
             _combo += clearedLines / 8;
             _remainingMisses = maxMisses;
             Debug.Log("COMBO X"+_combo);
+            EventBus.Publish( new ComboEvent(_combo));
             return;
             
         }

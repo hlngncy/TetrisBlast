@@ -11,6 +11,7 @@ public class UIFeedbackManager : MonoBehaviour
     {
         EventBus.Subscribe<PiecePlacedEvent>(OnPiecePlaced);
         EventBus.Subscribe<LinesClearedEvent>(OnLinesCleared);
+        EventBus.Subscribe<ComboEvent>(OnCombo);
     }
 
     private void OnPiecePlaced(PiecePlacedEvent e)
@@ -21,6 +22,12 @@ public class UIFeedbackManager : MonoBehaviour
     private void OnLinesCleared(LinesClearedEvent e)
     {
         SpawnFeedback($"Awesome!");
+        ShakeGameplay();
+    }
+
+    private void OnCombo(ComboEvent e)
+    {
+        SpawnFeedback($"x{e.ComboCount} COMBO", boardRoot);
         ShakeGameplay();
     }
 
