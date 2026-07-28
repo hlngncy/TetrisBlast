@@ -19,6 +19,7 @@ public class ScoreManager : MonoBehaviour
         EventBus.Subscribe<PiecePlacedEvent>(AddPlacementScore);
         EventBus.Subscribe<LinesClearedEvent>(AddLineScore);
         EventBus.Subscribe<GameOverEvent>(OnGameEnd);
+        EventBus.Subscribe<ComboEvent>(OnCombo);
     }
 
     private void Initialize(GameStartedEvent gameStartedEvent)
@@ -27,6 +28,10 @@ public class ScoreManager : MonoBehaviour
         _highScore = PlayerPrefs.GetInt("HighScore");
     }
 
+    private void OnCombo(ComboEvent e)
+    {
+        AddScore(100 * (e.ComboCount / 8));
+    }
     private void AddPlacementScore(PiecePlacedEvent e)
     {
         AddScore(PieceDefinition.GetPlacementScore() * scorePerBlock);
