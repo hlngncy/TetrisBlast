@@ -17,9 +17,10 @@ public class FloatingPoint : MonoBehaviour
         canvasGroup = GetComponent<CanvasGroup>();
     }
 
-    public void Play(string value)
+    public void Play(string value, Color color)
     {
         text.text = value;
+        text.color = color;
 
         transform.localScale = Vector3.one * .5f;
         transform.localPosition = Vector3.zero;

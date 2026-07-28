@@ -6,6 +6,7 @@ public class UIFeedbackManager : MonoBehaviour
     [SerializeField] private FloatingPointPool pool;
     [SerializeField] private RectTransform textRoot;
     [SerializeField] private RectTransform boardRoot;
+    [SerializeField] private RectTransform comboRoot;
 
     private void Awake()
     {
@@ -16,18 +17,18 @@ public class UIFeedbackManager : MonoBehaviour
 
     private void OnPiecePlaced(PiecePlacedEvent e)
     {
-        SpawnFeedback($"+{PieceDefinition.GetPlacementScore()*10}", e.Piece.transform);
+        SpawnFeedback($"+{PieceDefinition.GetPlacementScore()*10}", Vector3.one,  Color.white,e.Piece.transform);
     }
 
     private void OnLinesCleared(LinesClearedEvent e)
     {
-        SpawnFeedback($"Awesome!");
+        SpawnFeedback($"Awesome!", Vector3.one, Color.white,textRoot);
         ShakeGameplay();
     }
 
     private void OnCombo(ComboEvent e)
     {
-        SpawnFeedback($"x{e.ComboCount} COMBO", boardRoot);
+        SpawnFeedback($"x{e.ComboCount} COMBO", Vector3.one * 1.2f, Color.yellow, comboRoot);
         ShakeGameplay();
     }
 
@@ -44,15 +45,11 @@ public class UIFeedbackManager : MonoBehaviour
             true);
     }
 
-    private void SpawnFeedback(string text, Transform parent = null)
+    private void SpawnFeedback(string text, Vector3 scale, Color color, Transform parent)
     {
         FloatingPoint point = pool.Get();
-
-        if(parent == null)
-            point.transform.SetParent(textRoot, false);
-        else 
-            point.transform.localPosition = parent.transform.localPosition;
-
-        point.Play(text);
+        point.transform.parent = parent;
+        point.transform.localPosition = Vector3.zero;
+        point.Play(text, color);
     }
 }
