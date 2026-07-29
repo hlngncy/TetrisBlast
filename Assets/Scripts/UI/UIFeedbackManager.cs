@@ -17,7 +17,7 @@ public class UIFeedbackManager : MonoBehaviour
 
     private void OnPiecePlaced(PiecePlacedEvent e)
     {
-        SpawnFeedback($"+{PieceDefinition.GetPlacementScore()*10}", Vector3.one,  Color.white,e.Piece.transform);
+        SpawnFeedback($"+{PieceDefinition.GetPlacementScore()*10}", Vector3.one,  Color.white,e.Piece.transform, false);
     }
 
     private void OnLinesCleared(LinesClearedEvent e)
@@ -45,11 +45,18 @@ public class UIFeedbackManager : MonoBehaviour
             true);
     }
 
-    private void SpawnFeedback(string text, Vector3 scale, Color color, Transform parent)
+    private void SpawnFeedback(string text, Vector3 scale, Color color, Transform parent, bool setParent = true)
     {
         FloatingPoint point = pool.Get();
-        point.transform.parent = parent;
-        point.transform.localPosition = Vector3.zero;
+        if (setParent)
+        {
+            point.transform.parent = parent;
+            point.transform.localPosition = Vector3.zero;
+        }
+        else
+        {
+            point.transform.position = parent.position;
+        }
         point.Play(text, color);
     }
 }
