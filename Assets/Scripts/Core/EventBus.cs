@@ -91,3 +91,7 @@ public readonly struct ShuffleEvent
 public readonly struct PieceRotateEvent
 {
 }
+
+public readonly struct BombPlacedEvent
+{
+}

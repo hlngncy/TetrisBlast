@@ -18,6 +18,7 @@ public class SoundManager : MonoBehaviour
         EventBus.Subscribe<ShuffleEvent>(OnShuffleEvent);
         EventBus.Subscribe<PieceRotateEvent>(OnShapeRotate);
         EventBus.Subscribe<ComboEvent>(OnCombo);
+        EventBus.Subscribe<BombPlacedEvent>(OnBomb);
     }
 
     public void OnSoundButtonClicked()
@@ -51,6 +52,13 @@ public class SoundManager : MonoBehaviour
         if(!isSoundActive) return;
         audioSource.pitch = 1f;
         audioSource.PlayOneShot(clips[(int)AudioType.PieceRotated]);
+    }
+
+    private void OnBomb(BombPlacedEvent pieceRotateEvent)
+    {
+        if(!isSoundActive) return;
+        audioSource.pitch = 1.2f;
+        audioSource.PlayOneShot(clips[(int)AudioType.BombPlaced]);
     }
 
     private void OnCombo(ComboEvent e)
@@ -89,4 +97,5 @@ enum AudioType
     PiecePlaced = 2,
     GameOver = 3,
     PieceRotated = 4,
+    BombPlaced = 5
 }

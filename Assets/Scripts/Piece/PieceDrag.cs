@@ -99,6 +99,7 @@ public class PieceDrag : MonoBehaviour,
         }
         else
         {
+            _piece.UnHighlightTiles();
             TurnToTray();
         }
     }

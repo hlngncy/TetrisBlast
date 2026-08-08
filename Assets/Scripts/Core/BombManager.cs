@@ -61,6 +61,7 @@ public class BombManager : MonoBehaviour,
 
         if (_currentTile != null)
         {
+            EventBus.Publish(new BombPlacedEvent());
             boardCoordinator.Explode(_currentTile);
             ReturnToStart();
             bombCount--;

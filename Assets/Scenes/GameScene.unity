@@ -2924,6 +2924,7 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 3dd8645f5ee0c4570973ca9e9ae75a84, type: 3}
   - {fileID: 8300000, guid: 8636bee2f05a942a3b897d0365e5d9b9, type: 3}
   - {fileID: 8300000, guid: 2b0234fd2c035427f84dc094269ccc9f, type: 3}
+  - {fileID: 8300000, guid: 04d7386160e0e42a4a77b8aeeaef5ad8, type: 3}
   audioSource: {fileID: 1347544034}
   comboAudio: {fileID: 1732863168}
   soundButtonImage: {fileID: 1067891328}
