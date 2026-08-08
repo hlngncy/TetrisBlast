@@ -144,7 +144,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 10c2d48628f0043ad8bae89329d7717b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  pieceType: 0
+  pieceType: 3
   blocks:
   - {fileID: 1458497589230644875}
   - {fileID: 142045432620161108}

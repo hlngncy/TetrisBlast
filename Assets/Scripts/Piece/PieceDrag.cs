@@ -50,7 +50,7 @@ public class PieceDrag : MonoBehaviour,
             {
                 _holdTimer = 0f;
                 PlayShakeThenRotate();
-                //_piece.UnHighlightTiles();
+                _piece.UnHighlightTiles();
             }
             
             if (_piece.CanPlace() & !_isShaking & !_piece.IsRotating)
