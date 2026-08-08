@@ -7,6 +7,7 @@ public class Tile : MonoBehaviour
 {
     [SerializeField] private Image image;
     [SerializeField] private Color color;
+    private PieceType _tempPieceType;
 
     public bool IsOccupied { get; private set; }
 
@@ -28,6 +29,7 @@ public class Tile : MonoBehaviour
     {
         IsOccupied = true;
         image.color = PieceDefinition.GetColor(pieceType);
+        _tempPieceType = pieceType;
     }
 
     public void Unoccupy()
@@ -36,6 +38,7 @@ public class Tile : MonoBehaviour
 
         rectTransform.DOKill();
 
+        _tempPieceType = default;
         Sequence sequence = DOTween.Sequence();
 
         sequence.Append(rectTransform.DOScale(1.2f, 0.08f).SetEase(Ease.OutBack));
@@ -64,5 +67,9 @@ public class Tile : MonoBehaviour
     {
         if (!IsOccupied)
             image.color = color;
+        else
+        {
+            image.color = PieceDefinition.GetColor(_tempPieceType);
+        }
     }
 }

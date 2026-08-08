@@ -21,6 +21,25 @@ using UnityEngine.UI;
             GenerateBoard();
         }
 
+        
+        public bool TryGetCoordinates(Tile tile, out Vector2Int coords)
+        {
+            for (int y = 0; y < height; y++)
+            {
+                for (int x = 0; x < width; x++)
+                {
+                    if (tiles[x, y] == tile)
+                    {
+                        coords = new Vector2Int(x, y);
+                        return true;
+                    }
+                }
+            }
+
+            coords = default;
+            return false;
+        }
+        
         private void GenerateBoard()
         {
             gridLayout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
