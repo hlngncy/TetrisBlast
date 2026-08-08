@@ -74,11 +74,6 @@ MonoBehaviour:
   - {fileID: 142045432620161108}
   - {fileID: 7636722713249430411}
   - {fileID: 8068540774070743831}
-  shape:
-  - {x: 1, y: 0}
-  - {x: 0, y: 1}
-  - {x: 1, y: 1}
-  - {x: 2, y: 1}
 --- !u!114 &681970561359111883
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -114,7 +109,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   rotateDelay: 1
-  movementThreshold: 5
+  movementThreshold: 100
 --- !u!1001 &2395149489894721098
 PrefabInstance:
   m_ObjectHideFlags: 0

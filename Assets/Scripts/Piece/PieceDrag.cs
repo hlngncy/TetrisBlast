@@ -9,7 +9,7 @@ public class PieceDrag : MonoBehaviour,
     IEndDragHandler
 {
     [SerializeField] private float rotateDelay = 1f;
-    [SerializeField] private float movementThreshold = 5f;
+    [SerializeField] private float movementThreshold = 20f;
 
     private RectTransform _rectTransform;
     private CanvasGroup _canvasGroup;
@@ -44,15 +44,13 @@ public class PieceDrag : MonoBehaviour,
 
         if (distance <= movementThreshold)
         {
-            
-            
             _holdTimer += Time.deltaTime;
 
             if (_holdTimer >= rotateDelay)
             {
                 _holdTimer = 0f;
                 PlayShakeThenRotate();
-                _piece.UnHighlightTiles();
+                //_piece.UnHighlightTiles();
             }
             
             if (_piece.CanPlace() & !_isShaking & !_piece.IsRotating)

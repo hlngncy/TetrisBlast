@@ -68,17 +68,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 10c2d48628f0043ad8bae89329d7717b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  pieceType: 2
+  pieceType: 0
   blocks:
   - {fileID: 2835957438805330926}
   - {fileID: 3615505486669876128}
   - {fileID: 8467228957462343188}
   - {fileID: 7303518163617973123}
-  shape:
-  - {x: 0, y: 0}
-  - {x: 1, y: 0}
-  - {x: 2, y: 0}
-  - {x: 3, y: 0}
 --- !u!114 &3633081165820646919
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -114,7 +109,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   rotateDelay: 1
-  movementThreshold: 5
+  movementThreshold: 100
 --- !u!1001 &516791375347721057
 PrefabInstance:
   m_ObjectHideFlags: 0
