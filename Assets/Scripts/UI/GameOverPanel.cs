@@ -35,7 +35,7 @@ public class GameOverPanel : MonoBehaviour
         canvasGroup.alpha = 0;
         gameObject.SetActive(true);
         canvasGroup.DOFade(1, 0.3f);
-        int random = Random.Range(0, 4);
+        int random = Random.Range(0, 2);
         if (random == 1)
         {
             interstitialAds.ShowAd();

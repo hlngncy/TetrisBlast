@@ -95,6 +95,7 @@ public class PieceDrag : MonoBehaviour,
 
         if (_piece.CanPlace())
         {
+            _piece.UnHighlightTiles();
             _piece.Place();
         }
         else
