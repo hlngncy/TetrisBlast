@@ -8,150 +8,126 @@ public class BoardCoordinator : MonoBehaviour
     [SerializeField] private LineDetector lineDetector;
     [SerializeField] private PieceTray pieceTray;
     [SerializeField] private ComboManager comboManager;
-    
+    private PieceGenerator generator;
+    private BombManager bombs;
+    private ShuffleManager shuffles;
+    private Coroutine resolution;
+    public BoardView Board => board;
     private static readonly Vector2Int[] BombOffsets =
     {
-        // Top
-        new(0, 2),
-
-        // Upper
-        new(-1, 1),
-        new(0, 1),
-        new(1, 1),
-
-        // Middle
-        new(-2, 0),
-        new(-1, 0),
-        new(0, 0),
-        new(1, 0),
-        new(2, 0),
-
-        // Lower
-        new(-1, -1),
-        new(0, -1),
-        new(1, -1),
-
-        // Bottom
-        new(0, -2),
+        new(0, 2), new(-1, 1), new(0, 1), new(1, 1),
+        new(-2, 0), new(-1, 0), new(0, 0), new(1, 0), new(2, 0),
+        new(-1, -1), new(0, -1), new(1, -1), new(0, -2)
     };
-
+    private void Awake()
+    {
+        EventBus.Subscribe<GameStartedEvent>(ResetTurn);
+        EventBus.Subscribe<GameReadyEvent>(OnReady);
+        EventBus.Subscribe<TrayChangedEvent>(OnTrayChanged);
+    }
     private void Start()
     {
-        EventBus.Subscribe<PiecePlacedEvent>(PlacePiece);
+        generator = FindFirstObjectByType<PieceGenerator>();
+        bombs = FindFirstObjectByType<BombManager>();
+        shuffles = FindFirstObjectByType<ShuffleManager>();
     }
-
     private void OnDestroy()
     {
-        EventBus.Unsubscribe<PiecePlacedEvent>(PlacePiece);
+        EventBus.Unsubscribe<GameStartedEvent>(ResetTurn);
+        EventBus.Unsubscribe<GameReadyEvent>(OnReady);
+        EventBus.Unsubscribe<TrayChangedEvent>(OnTrayChanged);
+        GameSession.Reset();
     }
-
-    public List<Tile> GetCrossTiles(Tile center)
+    private void ResetTurn(GameStartedEvent e)
     {
-        List<Tile> result = new();
+        if (resolution != null) StopCoroutine(resolution);
+        resolution = null;
+    }
+    private void OnReady(GameReadyEvent e) => EvaluateMoves();
+    private void OnTrayChanged(TrayChangedEvent e) => EvaluateMoves();
 
-        if (!board.TryGetCoordinates(center, out Vector2Int centerPos))
-            return result;
-
+    public void GetCrossTiles(Tile center, List<Tile> result)
+    {
+        result.Clear();
+        if (!board.TryGetCoordinates(center, out var pos)) return;
         foreach (var offset in BombOffsets)
         {
-            int x = centerPos.x + offset.x;
-            int y = centerPos.y + offset.y;
-
-            if (x < 0 || x >= board.Width)
-                continue;
-
-            if (y < 0 || y >= board.Height)
-                continue;
-
-            result.Add(board.GetTile(x, y));
+            int x = pos.x + offset.x, y = pos.y + offset.y;
+            if (x >= 0 && x < board.Width && y >= 0 && y < board.Height)
+                result.Add(board.GetTile(x, y));
         }
-
-        return result;
     }
-    
-    public void Explode(Tile center)
+    public void Explode(IReadOnlyList<Tile> tiles, Tile center = null)
     {
-        List<Tile> tiles = GetCrossTiles(center);
-
-        foreach (Tile tile in tiles)
+        GameSession.Resolve();
+        foreach (Tile tile in tiles) tile.Unoccupy();
+        if (tiles.Count > 0)
         {
-            if (!tile.IsOccupied)
-                continue;
-
-            tile.Unoccupy();
+            Vector3 origin = Vector3.zero;
+            foreach (Tile tile in tiles) origin += tile.transform.position;
+            ClearBurst.Bomb(center != null ? center.transform.position : origin / tiles.Count);
         }
+        EventBus.Publish(new BombPlacedEvent());
+        BeginResolution();
     }
-    
-    public void PlacePiece(PiecePlacedEvent piecePlacedEvent)
+    public void PlacePiece(PiecePlacedEvent placement)
     {
-        List<Tile> completedTiles = lineDetector.FindCompletedLines();
-
-        foreach (Tile tile in completedTiles)
-        {
-            tile.Unoccupy();
-        }
-
-        if (completedTiles.Count > 0)
-        {
-            EventBus.Publish(new LinesClearedEvent(completedTiles.Count));
-        }
-
-        comboManager.RegisterTurn(completedTiles.Count);
-        StartCoroutine(CheckGameOver());
+        GameSession.Resolve();
+        // All placement observers run before the piece can return to the pool.
+        EventBus.Publish(placement);
+        List<Tile> completed = lineDetector.FindCompletedLines(out int lineCount);
+        foreach (Tile tile in completed) tile.Unoccupy();
+        if (lineCount > 0) ClearBurst.Lines(board, completed, lineCount, comboManager.Combo + lineCount);
+        if (lineCount > 0) EventBus.Publish(new LinesClearedEvent(completed.Count, lineCount));
+        comboManager.RegisterTurn(lineCount);
+        generator.Consume(placement);
+        BeginResolution();
     }
-
-    private IEnumerator CheckGameOver()
+    private void BeginResolution()
     {
-        yield return new WaitForSeconds(0.5f);
-        if (!HasAnyMove())
-        {
-            EventBus.Publish(new GameOverEvent());
-        }
-        
+        if (resolution != null) StopCoroutine(resolution);
+        resolution = StartCoroutine(CompleteTurn());
     }
-    
-    private bool HasAnyMove()
+    private IEnumerator CompleteTurn()
+    {
+        // Wait for actual clear completion, not an assumed duration.
+        while (board.HasClearingTiles) yield return null;
+        resolution = null;
+        EvaluateMoves();
+    }
+    public void EvaluateMoves()
+    {
+        if (GameSession.State == GameSession.Phase.GameOver) return;
+        if (HasAnyMove()) { GameSession.Resume(); return; }
+        bool canRecover = (bombs != null && bombs.RemainingBombCount > 0) ||
+                          (shuffles != null && shuffles.CanShuffle());
+        if (canRecover)
+        {
+            GameSession.Resume();
+            EventBus.Publish(new RecoveryAvailableEvent());
+        }
+        else GameSession.Finish();
+    }
+    public bool HasAnyMove()
     {
         foreach (Piece piece in pieceTray.Pieces)
         {
-            if (piece == null)
-                continue;
-
-            foreach (Vector2Int[] rotation in piece.GetAllRotations())
-            {
+            if (piece == null) continue;
+            foreach (var rotation in piece.GetAllRotations())
                 for (int y = 0; y < board.Height; y++)
-                {
                     for (int x = 0; x < board.Width; x++)
-                    {
-                        if (CanFit(rotation, x, y, piece))
-                            return true;
-                    }
-                }
-            }
+                        if (CanFit(rotation, x, y)) return true;
         }
-
         return false;
     }
-
-    private bool CanFit(Vector2Int[] shape, int originX, int originY, Piece piece)
+    private bool CanFit(Vector2Int[] shape, int originX, int originY)
     {
-        foreach (Vector2Int offset in shape)
+        foreach (var offset in shape)
         {
-            int x = originX + offset.x;
-            int y = originY + offset.y;
-
-            if (x < 0 || x >= board.Width)
-                return false;
-
-            if (y < 0 || y >= board.Height)
-                return false;
-
-            Tile tile = board.GetTile(x, y);
-
-            if (tile.IsOccupied)
+            int x = originX + offset.x, y = originY + offset.y;
+            if (x < 0 || x >= board.Width || y < 0 || y >= board.Height || board.GetTile(x, y).IsOccupied)
                 return false;
         }
-
         return true;
     }
 }

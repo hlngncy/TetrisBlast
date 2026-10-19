@@ -7,16 +7,16 @@ public static class PieceDefinition
         switch (pieceType)
         {
             case PieceType.L:
-                return new Color32(0, 238, 255, 255);      // Electric Cyan
+                return new Color32(84, 160, 255, 255);      // Electric Cyan
 
             case PieceType.Square:
-                return new Color32(255, 64, 64, 255);      // Neon Red
+                return new Color32(242, 139, 130, 255);      // Neon Red
 
             case PieceType.Straight:
-                return new Color32(57, 255, 20, 255);      // Neon Green
+                return new Color32(159, 173, 250, 255);      // Neon Green
 
             case PieceType.Triangle:
-                return new Color32(255, 225, 0, 255);      // Bright Yellow
+                return new Color32(241, 189, 121, 255);      // Bright Yellow
 
             default:
                 return Color.white;
@@ -44,7 +44,6 @@ public static class PieceDefinition
                         new Vector2Int(1,1)
                     }
                 };
-                break;
 
             case PieceType.Straight:
                 return new[]
@@ -64,7 +63,6 @@ public static class PieceDefinition
                         new Vector2Int(3,0)
                     }
                 };
-                break;
 
             case PieceType.L:
                 return new[]
@@ -98,7 +96,6 @@ public static class PieceDefinition
                         new Vector2Int(2,1)
                     }
                 };
-                break;
 
             case PieceType.Triangle:
                 return new[]

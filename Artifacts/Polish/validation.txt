@@ -1,0 +1,293 @@
+PASS New game starts with a full tray
+PASS Grid coordinate 0,0
+PASS Grid coordinate 1,0
+PASS Grid coordinate 2,0
+PASS Grid coordinate 3,0
+PASS Grid coordinate 4,0
+PASS Grid coordinate 5,0
+PASS Grid coordinate 6,0
+PASS Grid coordinate 7,0
+PASS Grid coordinate 0,1
+PASS Grid coordinate 1,1
+PASS Grid coordinate 2,1
+PASS Grid coordinate 3,1
+PASS Grid coordinate 4,1
+PASS Grid coordinate 5,1
+PASS Grid coordinate 6,1
+PASS Grid coordinate 7,1
+PASS Grid coordinate 0,2
+PASS Grid coordinate 1,2
+PASS Grid coordinate 2,2
+PASS Grid coordinate 3,2
+PASS Grid coordinate 4,2
+PASS Grid coordinate 5,2
+PASS Grid coordinate 6,2
+PASS Grid coordinate 7,2
+PASS Grid coordinate 0,3
+PASS Grid coordinate 1,3
+PASS Grid coordinate 2,3
+PASS Grid coordinate 3,3
+PASS Grid coordinate 4,3
+PASS Grid coordinate 5,3
+PASS Grid coordinate 6,3
+PASS Grid coordinate 7,3
+PASS Grid coordinate 0,4
+PASS Grid coordinate 1,4
+PASS Grid coordinate 2,4
+PASS Grid coordinate 3,4
+PASS Grid coordinate 4,4
+PASS Grid coordinate 5,4
+PASS Grid coordinate 6,4
+PASS Grid coordinate 7,4
+PASS Grid coordinate 0,5
+PASS Grid coordinate 1,5
+PASS Grid coordinate 2,5
+PASS Grid coordinate 3,5
+PASS Grid coordinate 4,5
+PASS Grid coordinate 5,5
+PASS Grid coordinate 6,5
+PASS Grid coordinate 7,5
+PASS Grid coordinate 0,6
+PASS Grid coordinate 1,6
+PASS Grid coordinate 2,6
+PASS Grid coordinate 3,6
+PASS Grid coordinate 4,6
+PASS Grid coordinate 5,6
+PASS Grid coordinate 6,6
+PASS Grid coordinate 7,6
+PASS Grid coordinate 0,7
+PASS Grid coordinate 1,7
+PASS Grid coordinate 2,7
+PASS Grid coordinate 3,7
+PASS Grid coordinate 4,7
+PASS Grid coordinate 5,7
+PASS Grid coordinate 6,7
+PASS Grid coordinate 7,7
+PASS Cross clears two lines and fifteen unique cells
+PASS Cross scores 300 cell points plus 200 combo points
+PASS First combo immediately awards 100 points
+PASS Miss limit resets current combo and preserves best combo
+PASS Final score survives game over
+PASS Game-over panel displays final result
+PASS Restart resets score and both combo counters
+PASS No moves with remaining recovery tools does not end the game
+PASS Shuffle refills tray then re-evaluates moves
+PASS No moves and exhausted recovery tools ends game
+PASS Square rotation 0 aligns with grid
+PASS Square visual footprint agrees with game-over solver at rotation 0
+PASS Preview remains bounded for Square
+PASS Square rotation 1 aligns with grid
+PASS Square visual footprint agrees with game-over solver at rotation 1
+PASS Preview remains bounded for Square
+PASS Square rotation 2 aligns with grid
+PASS Square visual footprint agrees with game-over solver at rotation 2
+PASS Preview remains bounded for Square
+PASS Square rotation 3 aligns with grid
+PASS Square visual footprint agrees with game-over solver at rotation 3
+PASS Preview remains bounded for Square
+PASS Pool resets rotation for Square
+PASS Straight rotation 0 aligns with grid
+PASS Straight visual footprint agrees with game-over solver at rotation 0
+PASS Preview remains bounded for Straight
+PASS Straight rotation 1 aligns with grid
+PASS Straight visual footprint agrees with game-over solver at rotation 1
+PASS Preview remains bounded for Straight
+PASS Straight rotation 2 aligns with grid
+PASS Straight visual footprint agrees with game-over solver at rotation 2
+PASS Preview remains bounded for Straight
+PASS Straight rotation 3 aligns with grid
+PASS Straight visual footprint agrees with game-over solver at rotation 3
+PASS Preview remains bounded for Straight
+PASS Pool resets rotation for Straight
+PASS Triangle rotation 0 aligns with grid
+PASS Triangle visual footprint agrees with game-over solver at rotation 0
+PASS Preview remains bounded for Triangle
+PASS Triangle rotation 1 aligns with grid
+PASS Triangle visual footprint agrees with game-over solver at rotation 1
+PASS Preview remains bounded for Triangle
+PASS Triangle rotation 2 aligns with grid
+PASS Triangle visual footprint agrees with game-over solver at rotation 2
+PASS Preview remains bounded for Triangle
+PASS Triangle rotation 3 aligns with grid
+PASS Triangle visual footprint agrees with game-over solver at rotation 3
+PASS Preview remains bounded for Triangle
+PASS Pool resets rotation for Triangle
+PASS L rotation 0 aligns with grid
+PASS L visual footprint agrees with game-over solver at rotation 0
+PASS Preview remains bounded for L
+PASS L rotation 1 aligns with grid
+PASS L visual footprint agrees with game-over solver at rotation 1
+PASS Preview remains bounded for L
+PASS L rotation 2 aligns with grid
+PASS L visual footprint agrees with game-over solver at rotation 2
+PASS Preview remains bounded for L
+PASS L rotation 3 aligns with grid
+PASS L visual footprint agrees with game-over solver at rotation 3
+PASS Preview remains bounded for L
+PASS Pool resets rotation for L
+PASS Actual prefab fits board at board scale
+PASS Placement awards points once and consumes its tray slot
+PASS Tapping a tray piece rotates it
+PASS Tap rotation settles on an exact quarter turn
+PASS Shuffle is blocked during a drag
+PASS Release during rotation leaves no stale rotation or drag lock
+PASS Dragging a bomb leaves its button stationary
+PASS Bomb count badge stays on its button
+PASS Only the bomb icon moves to the drag layer
+PASS Bomb on empty cells does not consume a charge
+PASS Bomb release consumes exactly one charge and clears its target
+PASS Restart resets bomb and pointer ownership
+PASS Restart restores the dragged bomb icon to its button
+PASS Square positioned for actual line clear
+PASS Placement preview lights the complete future row
+PASS Line preview does not mutate the board
+PASS Leaving a placement clears the complete line preview
+PASS Real final-tray placement scores placement, line and combo once
+PASS Last tray piece refills tray before move evaluation
+PASS Input is locked during actual clear animation
+PASS Real clear animation completes and unlocks input
+PASS In-game retry fully resets run 0
+PASS In-game retry fully resets run 1
+PASS In-game retry fully resets run 2
+PASS In-game retry fully resets run 3
+PASS In-game retry fully resets run 4
+PASS In-game retry fully resets run 5
+PASS In-game retry fully resets run 6
+PASS In-game retry fully resets run 7
+PASS In-game retry fully resets run 8
+PASS In-game retry fully resets run 9
+PASS In-game retry fully resets run 10
+PASS In-game retry fully resets run 11
+PASS In-game retry fully resets run 12
+PASS In-game retry fully resets run 13
+PASS In-game retry fully resets run 14
+PASS In-game retry fully resets run 15
+PASS In-game retry fully resets run 16
+PASS In-game retry fully resets run 17
+PASS In-game retry fully resets run 18
+PASS In-game retry fully resets run 19
+PASS Polished sound clip is assigned and playable
+PASS Polished sound clip is assigned and playable
+PASS Polished sound clip is assigned and playable
+PASS Polished sound clip is assigned and playable
+PASS Polished sound clip is assigned and playable
+PASS Polished sound clip is assigned and playable
+PASS Sound toggle persists its setting
+PASS No ambient music source remains
+PASS No music button remains in the HUD
+PASS Sound state is reflected by its icon
+PASS New-game button opens confirmation before clearing the board
+PASS Cancelling new game preserves the current run
+PASS Ads cannot load before initialization or show before ready
+PASS Repeated preload requests only load once
+PASS Unrelated ad callbacks are ignored
+PASS Ready ad is shown exactly once
+PASS Completed ad preloads its replacement
+PASS No-fill uses backoff and leaves gameplay available
+PASS Show failure releases showing state
+PASS Restart cancels pending turn and tween state
+PASS Restart leaves no clearing tiles
+PASS Bomb shockwaves and sparks animate
+PASS Repeated explosions reuse the fixed VFX pool
+PASS VFX never intercept drag input
+PASS All delayed shockwaves and particles expire
+PASS Restart immediately removes active VFX
+PASS Restart hides every pooled VFX image
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+PASS Destroyed ScoreManager has no event subscriptions
+Checks: 291
+Exit: 0

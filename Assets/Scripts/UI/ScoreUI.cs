@@ -1,33 +1,32 @@
-using System;
-using System.Collections;
-using System.Collections.Generic;
+using DG.Tweening;
 using TMPro;
 using UnityEngine;
-using UnityEngine.SocialPlatforms.Impl;
 
 public class ScoreUI : MonoBehaviour
 {
     [SerializeField] private TMP_Text scoreText;
     [SerializeField] private TMP_Text highScoreText;
     [SerializeField] private ScoreManager scoreManager;
-
+    private Tween countUp;
+    private int displayed;
+    private void Awake() => EventBus.Subscribe<ScoreChangedEvent>(OnScoreChanged);
     private void Start()
     {
-        highScoreText.text = PlayerPrefs.GetInt("HighScore").ToString();
-        scoreText.text = "0";
-        EventBus.Subscribe<ScoreChangedEvent>(OnScoreChanged);
-        EventBus.Subscribe<GameOverEvent>(OnGameEnd);
+        displayed=scoreManager.Score;
+        scoreText.text=displayed.ToString("N0");
+        highScoreText.text=scoreManager.HighScore.ToString("N0");
     }
-
-    private void OnScoreChanged(ScoreChangedEvent score)
+    private void OnDestroy()
     {
-        scoreText.text = score.Score.ToString();
+        EventBus.Unsubscribe<ScoreChangedEvent>(OnScoreChanged);
+        countUp?.Kill();
     }
-
-    private void OnGameEnd(GameOverEvent gameOverEvent)
+    private void OnScoreChanged(ScoreChangedEvent e)
     {
-        highScoreText.text = PlayerPrefs.GetInt("HighScore").ToString();
-        scoreText.text = "0";
+        countUp?.Kill();
+        highScoreText.text=scoreManager.HighScore.ToString("N0");
+        if(e.Score==0){displayed=0;scoreText.text="0";return;}
+        countUp=DOTween.To(()=>displayed,value=>{displayed=value;scoreText.text=value.ToString("N0");},e.Score,.24f)
+            .SetEase(Ease.OutCubic).SetTarget(this);
     }
-    
 }

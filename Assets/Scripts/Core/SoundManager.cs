@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -10,92 +8,65 @@ public class SoundManager : MonoBehaviour
     [SerializeField] private AudioSource comboAudio;
     [SerializeField] private Image soundButtonImage;
     [SerializeField] private Sprite[] soundButtonSprites;
-    private bool isSoundActive = true;
-    void Start()
+    [SerializeField] private AudioClip tapClip;
+    [SerializeField] private GameIcon soundIcon;
+    private static SoundManager instance;
+    private bool soundOn;
+    private void Awake()
     {
+        instance=this;
+        soundOn=PlayerPrefs.GetInt("SoundEnabled",1)==1;
         EventBus.Subscribe<GameOverEvent>(OnGameOver);
         EventBus.Subscribe<PiecePlacedEvent>(OnPiecePlaced);
-        EventBus.Subscribe<ShuffleEvent>(OnShuffleEvent);
-        EventBus.Subscribe<PieceRotateEvent>(OnShapeRotate);
+        EventBus.Subscribe<LinesClearedEvent>(OnLinesCleared);
+        EventBus.Subscribe<ShuffleEvent>(OnShuffle);
+        EventBus.Subscribe<PieceRotateEvent>(OnRotate);
         EventBus.Subscribe<ComboEvent>(OnCombo);
         EventBus.Subscribe<BombPlacedEvent>(OnBomb);
+        Refresh();
     }
-
+    private void OnDestroy()
+    {
+        EventBus.Unsubscribe<GameOverEvent>(OnGameOver);
+        EventBus.Unsubscribe<PiecePlacedEvent>(OnPiecePlaced);
+        EventBus.Unsubscribe<LinesClearedEvent>(OnLinesCleared);
+        EventBus.Unsubscribe<ShuffleEvent>(OnShuffle);
+        EventBus.Unsubscribe<PieceRotateEvent>(OnRotate);
+        EventBus.Unsubscribe<ComboEvent>(OnCombo);
+        EventBus.Unsubscribe<BombPlacedEvent>(OnBomb);
+        if(instance==this) instance=null;
+    }
     public void OnSoundButtonClicked()
     {
-        isSoundActive = !isSoundActive;
-        soundButtonImage.sprite = isSoundActive ? soundButtonSprites[0] : soundButtonSprites[1];
+        soundOn=!soundOn;
+        PlayerPrefs.SetInt("SoundEnabled",soundOn?1:0);
+        if(!soundOn) {audioSource.Stop();comboAudio.Stop();}
+        Refresh(); PlayerPrefs.Save();
     }
-    private void OnShuffleEvent(ShuffleEvent obj)
+    private void Refresh()
     {
-        if(!isSoundActive) return;
-        audioSource.pitch = 1f;
-        audioSource.PlayOneShot(clips[(int)AudioType.Shuffle]);
+        if(soundIcon!=null) soundIcon.Kind=soundOn?GameIcon.Symbol.SoundOn:GameIcon.Symbol.SoundOff;
     }
-
-    private void OnPiecePlaced(PiecePlacedEvent obj)
+    public static void PlayTap()
     {
-        if(!isSoundActive) return;
-        audioSource.pitch = 1f;
-        audioSource.PlayOneShot(clips[(int)AudioType.PiecePlaced]);
+        if(instance!=null && instance.soundOn && instance.tapClip!=null)
+            instance.audioSource.PlayOneShot(instance.tapClip,.55f);
     }
-
-    private void OnGameOver(GameOverEvent gameOverEvent)
+    private void Play(int index,float volume=1)
     {
-        if(!isSoundActive) return;
-        audioSource.pitch = 1f;
-        audioSource.PlayOneShot(clips[(int)AudioType.GameOver]);
+        if(soundOn && index<clips.Length && clips[index]!=null) audioSource.PlayOneShot(clips[index],volume);
     }
-
-    private void OnShapeRotate(PieceRotateEvent pieceRotateEvent)
-    {
-        if(!isSoundActive) return;
-        audioSource.pitch = 1f;
-        audioSource.PlayOneShot(clips[(int)AudioType.PieceRotated]);
-    }
-
-    private void OnBomb(BombPlacedEvent pieceRotateEvent)
-    {
-        if(!isSoundActive) return;
-        audioSource.pitch = 1.2f;
-        audioSource.PlayOneShot(clips[(int)AudioType.BombPlaced]);
-    }
-
+    private void OnPiecePlaced(PiecePlacedEvent e)=>Play(2,.8f);
+    private void OnRotate(PieceRotateEvent e)=>Play(4,.65f);
+    private void OnLinesCleared(LinesClearedEvent e)=>Play(1,.8f);
+    private void OnShuffle(ShuffleEvent e)=>Play(0,.7f);
+    private void OnBomb(BombPlacedEvent e)=>Play(5,.8f);
+    private void OnGameOver(GameOverEvent e)=>Play(3,.7f);
     private void OnCombo(ComboEvent e)
     {
-        if(!isSoundActive) return;
-        switch (e.ComboCount)
-        {
-            case 1:
-                comboAudio.pitch = 1.1f;
-                comboAudio.Play();
-                break;
-            case 2:
-                comboAudio.pitch = 1.2f;
-                comboAudio.Play();
-                break;
-            case 3:
-                comboAudio.pitch = 1.3f;
-                comboAudio.Play();
-                break;
-            case 4:
-                comboAudio.pitch = 1.4f;
-                comboAudio.Play();
-                break;
-            default:
-                comboAudio.pitch = 1.5f;
-                comboAudio.Play();
-                break;
-        }
+        if(!soundOn || e.ComboCount<2) return;
+        comboAudio.pitch=1+Mathf.Min(e.ComboCount-2,6)*.035f;
+        comboAudio.volume=.48f;
+        comboAudio.Play();
     }
-}
-
-enum AudioType
-{
-    Shuffle = 0,
-    LineCleared = 1,
-    PiecePlaced = 2,
-    GameOver = 3,
-    PieceRotated = 4,
-    BombPlaced = 5
 }

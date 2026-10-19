@@ -14,7 +14,7 @@ The primary goal of the project was not only recreating the gameplay loop, but a
 
 - 8x8 Board
 - Drag & Drop Pieces
-- Hold to Rotate
+- Tap to Rotate
 - Line Detection
 - Line Clearing
 - Score System
@@ -364,3 +364,92 @@ The project was designed with the following principles in mind.
 - Modular architecture for future scalability.
 
 The result is a maintainable codebase that allows new gameplay features to be added with minimal impact on existing systems.
+
+
+## Reliability fixes and validation
+
+- Each turn resolves in order: placement score, distinct completed lines/cells,
+  combo score, tray consumption/refill, clear animation completion, move/recovery check.
+- Placement awards 10 points per block; clears award 20 per unique cell;
+  successful clears award an additional 100 times the current combo count.
+  A crossing row and column count as two lines and 15 cells on the 8x8 board.
+- The final score and best combo remain available on the result screen. Starting
+  or retrying resets the board, tray, combo, boosters, previews and pending animations.
+- With no legal piece move, remaining bombs or shuffles keep the game playable.
+  A recovery hint appears; game over follows only when no move or recovery remains.
+  Dropping a bomb on empty cells does not consume it.
+- Shape selection happens in PieceGenerator, independently of per-shape object pools.
+  Pooled pieces reset both logical and visual rotation and pointer state.
+- Placement and bomb previews use grid coordinates without allocating raycast data
+  each frame. Repeated previews do not accumulate duplicate tiles.
+- Ads wait for initialization, load once, show only when ready and retry failures
+  with backoff. Ads unavailable at game over are skipped, never shown later unexpectedly.
+  The first two completed runs in each session have no forced ads; later ready ads
+  have a minimum 180-second cooldown. SDK test mode is unchanged.
+- Static event listeners are removed on destruction and reset on play-mode startup.
+
+The editor-only scene validation harness exercises real prefabs and managers in
+Play Mode, including every shape/rotation, actual line clears, recovery exhaustion,
+20 successive retries, interrupted drags, pool reuse and ad lifecycle failures.
+Ad lifecycle assertions use a fake client. Score assertions use a separate temporary
+PlayerPrefs key. This does not replace physical-device touch or live-network ad QA.
+
+Run with the project's Unity 2023.1.22f1 editor (do not add `-quit`):
+
+```sh
+Unity -batchmode -projectPath /absolute/path/to/BlockBlast \
+  -executeMethod BlockBlastValidation.Run \
+  -logFile /tmp/blockblast-validation.log
+```
+
+The harness exits with status 0 on success and 1 on failure; its assertion report
+is written to `/tmp/blockblast-validation-results.txt`.
+
+
+## Visual, control and audio polish
+
+The saved `Assets/Scenes/GameScene.unity` now includes a consistent navy/blue UI,
+rounded shaded blocks, new landing and result screens, a persistent combo indicator,
+and safe-area-aware portrait layout. `PolishLayout` fits the 1080x1920 content frame
+inside the available space, including shorter screens.
+
+- Tap a tray piece to rotate; drag it to place. Touch dragging lifts the piece
+  above the finger. The former hold-to-rotate gesture is removed.
+- Valid placements tint their target cells; any rows/columns that would be cleared
+  are highlighted before release, without changing board occupancy.
+- Line clears emit radial shards, a blue-white light strip along each completed
+  row/column, and expanding rings. Multiple lines and higher combos strengthen the
+  light effect. Blocks flash and pop before clearing.
+- Bombs emit two expanding shockwaves, a warm glow and a denser spark burst, with
+  stronger board shake. All effects reuse a fixed 320-element UI pool, never block
+  pointer input, and reset immediately on restart or game over.
+- Score increments count up and buttons depress.
+- Sound effects were synthesized specifically for this project, without external
+  recordings. The speaker icon toggles sound effects and saves the preference.
+  There is no music playback or music control. Rebuild WAV files with
+  `python3 Tools/generate_polish_audio.py`.
+- Sound, shuffle, bomb and restart controls use scalable vector icons. Booster
+  counts stay in separate badges. Only the bomb icon follows the pointer during
+  dragging; its button and count stay fixed, and interrupted drags restore the icon.
+- Outfit Medium provides a consistent geometric typeface, including Turkish glyphs.
+  The prebuilt static SDF atlas is included. Font source: [Outfit](https://github.com/Outfitio/Outfit-Fonts),
+  licensed under the SIL OFL in `Assets/Fonts/Outfit/OFL.txt`.
+- Starting a new game from the HUD requires confirmation.
+- The first two completed runs in a session do not show forced ads; later ads must
+  be ready and at least 180 seconds apart.
+
+`Artifacts/Polish` contains actual Unity renders of a sample board, menu and results
+at 540x960, plus shorter/taller layout captures and the latest validation report.
+The scene-based validation covers tap rotation, line preview cleanup, audio
+assignments, persistent settings, icon-only bomb dragging and restart cancellation.
+See `Artifacts/Polish/validation.txt` for the latest assertion count.
+Physical-device touch feel, speaker balance and live ad delivery still need device QA.
+
+`PolishPreview.Run` renders the preview set into `/tmp/blockblast-*.png` using the
+same batch invocation pattern as the validation harness. `PolishSceneBuilder` is
+an editor authoring utility; the finished scene and assets are already saved and
+no generation step is needed to play the game. `BluePolishRevision.Apply` authors
+the blue theme, icon controls and Outfit font on top of that base scene.
+
+VFX captures: `Artifacts/Polish/bomb-vfx.png` and `line-vfx.png`. These capture
+the live effect renderer 0.12 seconds into representative bursts.

@@ -3,44 +3,28 @@ using UnityEngine;
 public class ComboManager : MonoBehaviour
 {
     [SerializeField] private int maxMisses = 2;
+    public int Combo { get; private set; }
+    public int BestCombo { get; private set; }
+    private int remainingMisses;
+    public int RemainingMisses => remainingMisses;
 
-    public int Combo => _combo;
-
-    private int _combo;
-    private int _remainingMisses;
-
-    private void OnEnable()
+    private void Awake() => EventBus.Subscribe<GameStartedEvent>(ResetGame);
+    private void OnDestroy() => EventBus.Unsubscribe<GameStartedEvent>(ResetGame);
+    private void ResetGame(GameStartedEvent e)
     {
-        ResetCombo();
+        Combo = BestCombo = 0;
+        remainingMisses = maxMisses;
     }
-
     public void RegisterTurn(int clearedLines)
     {
-        Debug.Log($"Registering combo");
         if (clearedLines > 0)
         {
-            _combo += clearedLines / 8;
-            _remainingMisses = maxMisses;
-            Debug.Log("COMBO X"+_combo);
-            EventBus.Publish( new ComboEvent(_combo));
-            return;
-            
+            Combo += clearedLines;
+            BestCombo = Mathf.Max(BestCombo, Combo);
+            remainingMisses = maxMisses;
+            EventBus.Publish(new ComboEvent(Combo));
         }
-        
-        
-        if (_combo == 0)
-            return;
-
-        _remainingMisses--;
-
-        if (_remainingMisses <= 0)
-            ResetCombo();
-    }
-
-    private void ResetCombo()
-    {
-        Debug.Log("COMBO RESET");
-        _combo = 0;
-        _remainingMisses = maxMisses;
+        else if (Combo > 0 && --remainingMisses <= 0)
+            Combo = 0;
     }
 }

@@ -3,39 +3,37 @@ using UnityEngine.Advertisements;
 
 public class AdsInitializer : MonoBehaviour, IUnityAdsInitializationListener
 {
-    [SerializeField] string _androidGameId;
-    [SerializeField] string _iOSGameId;
-    [SerializeField] bool _testMode = true;
-    private string _gameId;
-
-    void Awake()
+    [SerializeField] private string _androidGameId;
+    [SerializeField] private string _iOSGameId;
+    [SerializeField] private bool _testMode = true;
+    private bool initializing;
+    private float retryAt;
+    private int failures;
+    private void Start() => InitializeAds();
+    private void Update()
     {
-        InitializeAds();
+        if (failures > 0 && failures <= 3 && Time.unscaledTime >= retryAt) InitializeAds();
     }
-
     public void InitializeAds()
     {
-#if UNITY_IOS
-    _gameId = _iOSGameId;
-#elif UNITY_ANDROID
-        _gameId = _androidGameId;
-#elif UNITY_EDITOR
-    _gameId = _androidGameId; //Only for testing the functionality in the Editor
-#endif
-
-        if (!Advertisement.isInitialized && Advertisement.isSupported)
-        {
-            Advertisement.Initialize(_gameId, _testMode, this);
-        }
+        if (initializing || Advertisement.isInitialized || !Advertisement.isSupported) return;
+        string id = Application.platform == RuntimePlatform.IPhonePlayer ? _iOSGameId : _androidGameId;
+        if (string.IsNullOrWhiteSpace(id)) return;
+        initializing = true;
+        Advertisement.Initialize(id, _testMode, this);
     }
-
     public void OnInitializationComplete()
     {
-        Debug.Log("Unity Ads initialization complete.");
+        if (this == null) return;
+        initializing = false;
+        failures = 0;
     }
-
     public void OnInitializationFailed(UnityAdsInitializationError error, string message)
     {
-        Debug.Log($"Unity Ads Initialization Failed: {error.ToString()} - {message}");
+        if (this == null) return;
+        initializing = false;
+        failures++;
+        retryAt = Time.unscaledTime + Mathf.Min(60, 5 * Mathf.Pow(2, failures - 1));
+        Debug.LogWarning($"Ads initialization failed: {error}: {message}");
     }
 }

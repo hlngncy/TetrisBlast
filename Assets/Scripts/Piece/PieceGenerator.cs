@@ -1,5 +1,3 @@
-
-using System;
 using UnityEngine;
 
 public class PieceGenerator : MonoBehaviour
@@ -7,75 +5,52 @@ public class PieceGenerator : MonoBehaviour
     [SerializeField] private PiecePool piecePool;
     [SerializeField] private PieceTray pieceTray;
 
-    private void Start()
+    private void Awake()
     {
         EventBus.Subscribe<GameStartedEvent>(Initialize);
-        EventBus.Subscribe<GameOverEvent>(ClearTray);
-        EventBus.Subscribe<PiecePlacedEvent>(ReleasePiece);
+        EventBus.Subscribe<GameOverEvent>(OnGameOver);
         EventBus.Subscribe<ShuffleEvent>(Shuffle);
     }
-
-    private void Initialize(GameStartedEvent gameStartedEvent)
+    private void OnDestroy()
     {
-        FillTray();
+        EventBus.Unsubscribe<GameStartedEvent>(Initialize);
+        EventBus.Unsubscribe<GameOverEvent>(OnGameOver);
+        EventBus.Unsubscribe<ShuffleEvent>(Shuffle);
     }
-
-    private void ClearTray(GameOverEvent gameOverEvent)
+    private void Initialize(GameStartedEvent e) { ClearTray(); FillTray(); }
+    private void OnGameOver(GameOverEvent e) => ClearTray();
+    private void ClearTray()
     {
-        for (int i = 0; i < 3; i++)
+        for (int i = 0; i < pieceTray.SlotCount; i++)
         {
-            if (pieceTray.GetPiece(i) != null)
-            {
-                piecePool.Release(pieceTray.GetPiece(i));
-                pieceTray.RemovePiece(i);
-            }
-        } 
-        pieceTray.Reset();
+            piecePool.Release(pieceTray.GetPiece(i));
+            pieceTray.RemovePiece(i);
+        }
     }
-
-    private void Shuffle(ShuffleEvent gameOverEvent)
+    private void Shuffle(ShuffleEvent e)
     {
-        for (int i = 0; i < 3; i++)
-        {
-            if (pieceTray.GetPiece(i) != null)
-            {
-                piecePool.Release(pieceTray.GetPiece(i));
-                pieceTray.RemovePiece(i);
-            }
-        } 
-        pieceTray.Reset();
+        ClearTray();
         FillTray();
+        EventBus.Publish(new TrayChangedEvent());
     }
-    
     private void FillTray()
     {
         for (int i = 0; i < pieceTray.SlotCount; i++)
         {
-            if (!pieceTray.IsSlotEmpty(i))
-                continue;
-
-            SpawnPiece(i);
+            if (!pieceTray.IsSlotEmpty(i)) continue;
+            // Choose a shape independently of which pooled instance was last released.
+            var types = piecePool.Types;
+            PieceType type = types[Random.Range(0, types.Count)];
+            Piece piece = piecePool.Get(type);
+            if (piece == null)
+                throw new System.InvalidOperationException("Piece pool must hold a full tray of each shape.");
+            pieceTray.SetPiece(i, piece);
         }
     }
-
-    private void SpawnPiece(int slotIndex)
+    public void Consume(PiecePlacedEvent e)
     {
-        Piece piece = piecePool.Get();
-
-        if (piece == null)
-            return;
-
-        pieceTray.SetPiece(slotIndex, piece);
-    }
-
-    private void ReleasePiece(PiecePlacedEvent e)
-    {
-        Piece piece = pieceTray.GetPiece(e.SlotIndex);
-        piecePool.Release(piece);
         pieceTray.RemovePiece(e.SlotIndex);
-        if (pieceTray.IsSlotsEmpty())
-        {
-            FillTray();
-        }
+        piecePool.Release(e.Piece);
+        if (pieceTray.IsSlotsEmpty()) FillTray();
     }
 }

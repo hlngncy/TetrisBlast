@@ -5,6 +5,9 @@ public static class EventBus
 {
     private static readonly Dictionary<Type, Delegate> Events = new();
 
+    [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+    public static void Clear() => Events.Clear();
+
     public static void Subscribe<T>(Action<T> callback)
     {
         if (Events.TryGetValue(typeof(T), out var del))
@@ -50,10 +53,12 @@ public struct PiecePlacedEvent
 public struct LinesClearedEvent
 {
     public int TileCount;
+    public int LineCount;
 
-    public LinesClearedEvent(int tileCount)
+    public LinesClearedEvent(int tileCount, int lineCount)
     {
         TileCount = tileCount;
+        LineCount = lineCount;
     }
 }
 
@@ -95,3 +100,6 @@ public readonly struct PieceRotateEvent
 public readonly struct BombPlacedEvent
 {
 }
+public readonly struct GameReadyEvent { }
+public readonly struct TrayChangedEvent { }
+public readonly struct RecoveryAvailableEvent { }

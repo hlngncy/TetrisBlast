@@ -3,149 +3,89 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 
 [RequireComponent(typeof(CanvasGroup))]
-public class PieceDrag : MonoBehaviour,
-    IBeginDragHandler,
-    IDragHandler,
-    IEndDragHandler
+public class PieceDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler
 {
-    [SerializeField] private float rotateDelay = 1f;
-    [SerializeField] private float movementThreshold = 20f;
-
-    private RectTransform _rectTransform;
-    private CanvasGroup _canvasGroup;
-    private Canvas _canvas;
-    private Piece _piece;
-
-    private Vector2 _startPosition;
-
-    private bool _isDragging;
-    private bool _isShaking;
-    private float _holdTimer;
-
-    private Vector2 _lastPointerPosition;
+    private RectTransform rect;
+    private CanvasGroup group;
+    private Canvas canvas;
+    private Piece piece;
+    private Vector2 startPosition;
+    private bool dragging;
+    private int pointerId;
+    private Tween movement;
 
     private void Awake()
     {
-        _rectTransform = GetComponent<RectTransform>();
-        _canvasGroup = GetComponent<CanvasGroup>();
-        _piece = GetComponent<Piece>();
-
-        _canvas = GameObject.FindGameObjectWithTag("Canvas").GetComponent<Canvas>();
+        rect = (RectTransform)transform;
+        group = GetComponent<CanvasGroup>();
+        piece = GetComponent<Piece>();
+        canvas = GameObject.FindGameObjectWithTag("Canvas").GetComponent<Canvas>();
     }
-
+    public void ResetInteraction()
+    {
+        // Pool reset can run before this component's Awake on a newly created instance.
+        if (rect == null) Awake();
+        movement?.Kill();
+        dragging = false;
+        group.blocksRaycasts = group.interactable = true;
+        group.alpha = 1;
+        GameSession.EndDrag(this);
+    }
+    private void OnDisable()
+    {
+        if (dragging)
+        {
+            piece.CompleteRotation();
+            piece.UnHighlightTiles();
+            rect.anchoredPosition = startPosition;
+        }
+        ResetInteraction();
+    }
     private void Update()
     {
-        if (!_isDragging || _isShaking)
-            return;
-
-        Vector2 currentPointerPosition = Input.mousePosition;
-
-        float distance = Vector2.Distance(currentPointerPosition, _lastPointerPosition);
-
-        if (distance <= movementThreshold)
-        {
-            _holdTimer += Time.deltaTime;
-
-            if (_holdTimer >= rotateDelay)
-            {
-                _holdTimer = 0f;
-                PlayShakeThenRotate();
-                _piece.UnHighlightTiles();
-            }
-            
-            if (_piece.CanPlace() & !_isShaking & !_piece.IsRotating)
-                _piece.HighlightTiles();
-        }
-        else
-        {
-            _piece.UnHighlightTiles();
-            _holdTimer = 0f;
-            _lastPointerPosition = currentPointerPosition;
-        }
+        if (!dragging || !GameSession.CanInteract) return;
+        if (!piece.IsRotating) piece.HighlightTiles();
     }
-
-    public void OnBeginDrag(PointerEventData eventData)
+    public void OnPointerClick(PointerEventData e)
     {
-        _isDragging = true;
-        _holdTimer = 0f;
-
-        _lastPointerPosition = eventData.position;
-
-        _startPosition = _rectTransform.anchoredPosition;
-
-        transform.DOScale(1, .3f);
-
-        _canvasGroup.blocksRaycasts = false;
+        if (!GameSession.CanInteract || GameSession.DragOwner != null || e.dragging || e.button != PointerEventData.InputButton.Left) return;
+        piece.Rotate90();
+    }
+    public void OnBeginDrag(PointerEventData e)
+    {
+        if (!GameSession.TryBeginDrag(this)) return;
+        movement?.Kill();
+        rect.DOKill();
+        piece.CompleteRotation();
+        dragging = true;
+        pointerId = e.pointerId;
+        startPosition = rect.anchoredPosition;
+        // Placement geometry is immediately at board scale, even on a quick release.
+        rect.localScale = Vector3.one;
+        if (e.pointerId >= 0) rect.anchoredPosition += Vector2.up * 140f;
+        group.blocksRaycasts = false;
         transform.SetAsLastSibling();
     }
-
-    public void OnDrag(PointerEventData eventData)
+    public void OnDrag(PointerEventData e)
     {
-        _rectTransform.anchoredPosition += eventData.delta / _canvas.scaleFactor;
+        if (!dragging || e.pointerId != pointerId) return;
+        rect.anchoredPosition += e.delta / (canvas.scaleFactor * PolishLayout.ContentScale);
     }
-
-    public void OnEndDrag(PointerEventData eventData)
+    public void OnEndDrag(PointerEventData e)
     {
-        _isDragging = false;
-        _isShaking = false;
-
-        transform.DOKill();
-
-        _canvasGroup.blocksRaycasts = true;
-
-        if (_piece.CanPlace())
-        {
-            _piece.UnHighlightTiles();
-            _piece.Place();
-        }
+        if (!dragging || e.pointerId != pointerId) return;
+        dragging = false;
+        group.blocksRaycasts = true;
+        piece.CompleteRotation();
+        piece.UnHighlightTiles();
+        GameSession.EndDrag(this);
+        if (GameSession.CanInteract && piece.CanPlace()) piece.Place();
         else
         {
-            _piece.UnHighlightTiles();
-            TurnToTray();
+            movement?.Kill();
+            movement = DOTween.Sequence().SetTarget(this)
+                .Join(rect.DOAnchorPos(startPosition, .2f).SetEase(Ease.OutBack))
+                .Join(rect.DOScale(.6f, .2f).SetEase(Ease.OutBack));
         }
-    }
-
-    private void TurnToTray()
-    {
-        transform.DOKill();
-
-        Sequence sequence = DOTween.Sequence();
-
-        sequence.Join(
-            _rectTransform
-                .DOAnchorPos(_startPosition, 0.2f)
-                .SetEase(Ease.OutBack));
-
-        sequence.Join(
-            transform
-                .DOScale(0.6f, 0.2f)
-                .SetEase(Ease.OutBack));
-    }
-
-    private void PlayShakeThenRotate()
-    {
-        _isShaking = true;
-
-        transform.DOKill();
-
-        Sequence sequence = DOTween.Sequence();
-
-        sequence.Append(transform.DOScale(1.08f, 0.05f));
-
-        sequence.Join(transform.DOShakeRotation(
-            duration: 0.08f,
-            strength: new Vector3(0, 0, 8f),
-            vibrato: 20,
-            randomness: 90,
-            fadeOut: true));
-
-        sequence.Append(transform.DOScale(1f, 0.05f));
-
-        sequence.OnComplete(() =>
-        {
-            _piece.Rotate90();
-            _isShaking = false;
-            _piece.UnHighlightTiles();
-        });
     }
 }

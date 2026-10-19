@@ -184,8 +184,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 78ba83618b43645749216244970786d8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  rotateDelay: 1
-  movementThreshold: 50
 --- !u!1001 &1613129087641107421
 PrefabInstance:
   m_ObjectHideFlags: 0
