@@ -3190,7 +3190,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'BLOCK
+  m_text: 'TETRIS
 
     <color=#65A5FF>BLAST</color>'
   m_isRightToLeft: 0
@@ -3854,7 +3854,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: BLOCK <color=#65A5FF>BLAST</color>
+  m_text: TETRIS <color=#65A5FF>BLAST</color>
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 6e37611c63a4e47f8bc8471ee9296f5e, type: 2}
   m_sharedMaterial: {fileID: -569612008602369862, guid: 6e37611c63a4e47f8bc8471ee9296f5e, type: 2}

@@ -89,7 +89,7 @@ public static class PolishSceneBuilder
         Rect(board.transform,ingame,0,60,990,990);var boardImage=board.GetComponent<Image>();boardImage.sprite=panel;boardImage.type=Image.Type.Sliced;boardImage.color=C("132333");
         var grid=board.GetComponent<GridLayoutGroup>();grid.padding=new RectOffset(20,20,20,20);grid.cellSize=new Vector2(110,110);grid.spacing=new Vector2(10,10);
         var fitter=board.GetComponent<ContentSizeFitter>();if(fitter!=null)Object.DestroyImmediate(fitter);
-        Label("Wordmark",ingame,"BLOCK <color=#70E0C3>BLAST</color>",0,830,850,60,40,Text).characterSpacing=5;
+        Label("Wordmark",ingame,"TETRIS <color=#70E0C3>BLAST</color>",0,830,850,60,40,Text).characterSpacing=5;
         Box("ScoreCard",ingame,-245,710,480,140,Card);
         Box("BestCard",ingame,245,710,480,140,Card);
         Label("ScoreCaption",ingame,"SCORE",-245,752,430,30,20,Muted).characterSpacing=4;
@@ -133,7 +133,7 @@ public static class PolishSceneBuilder
         // A deliberately simple landing screen with real game pieces as the hero.
         Rect(start.transform,frame,0,0,1080,1920);start.transform.SetAsLastSibling();var startImage=start.GetComponent<Image>();startImage.sprite=background;startImage.type=Image.Type.Simple;startImage.color=Color.white;startImage.raycastTarget=true;
         Label("MenuEyebrow",start.transform,"A LITTLE SPACE FOR YOUR MIND",0,780,980,60,24,Muted).characterSpacing=3;
-        Label("MenuTitle",start.transform,"BLOCK\n<color=#70E0C3>BLAST</color>",0,520,950,340,146,Text).fontStyle=FontStyles.Bold;
+        Label("MenuTitle",start.transform,"TETRIS\n<color=#70E0C3>BLAST</color>",0,520,950,340,146,Text).fontStyle=FontStyles.Bold;
         Label("MenuTagline",start.transform,"Small moves. Big possibilities.",0,270,950,65,34,Muted);
         int[,] hero={{1,1,0,0,0,0},{1,1,0,0,1,0},{0,0,0,1,1,1},{0,1,0,0,0,0},{0,1,0,1,1,0},{0,1,1,0,0,0}};
         var heroRoot=Box("HeroBoard",start.transform,0,-80,660,660,Card);
