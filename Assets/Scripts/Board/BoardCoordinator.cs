@@ -12,6 +12,7 @@ public class BoardCoordinator : MonoBehaviour
     private BombManager bombs;
     private ShuffleManager shuffles;
     private Coroutine resolution;
+    private readonly List<Tile> completed = new(64);
     public BoardView Board => board;
     private static readonly Vector2Int[] BombOffsets =
     {
@@ -75,7 +76,7 @@ public class BoardCoordinator : MonoBehaviour
         GameSession.Resolve();
         // All placement observers run before the piece can return to the pool.
         EventBus.Publish(placement);
-        List<Tile> completed = lineDetector.FindCompletedLines(out int lineCount);
+        lineDetector.FindCompletedLines(completed, out int lineCount);
         foreach (Tile tile in completed) tile.Unoccupy();
         if (lineCount > 0) ClearBurst.Lines(board, completed, lineCount, comboManager.Combo + lineCount);
         if (lineCount > 0) EventBus.Publish(new LinesClearedEvent(completed.Count, lineCount));

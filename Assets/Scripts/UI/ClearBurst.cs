@@ -5,75 +5,83 @@ using UnityEngine.UI;
 // All bursts, shockwaves and light streaks reuse a fixed pool; no per-clear objects or tweens.
 public class ClearBurst : MonoBehaviour
 {
-    [SerializeField] private Sprite sprite;
     private static ClearBurst instance;
     private enum Kind { Spark, Ring, Glow, Beam }
     private struct Particle
     {
-        public RectTransform rect;
-        public Image image;
+        public Vector2 position, renderedSize;
+        public float angle;
+        public Color renderedColor;
         public Vector2 velocity, size;
         public float life, duration, spin, delay;
         public Color color;
         public Kind kind;
     }
     private readonly Particle[] particles = new Particle[320];
-    private Sprite ring, glow;
+    private Texture2D atlas;
+    private BurstGraphic graphic;
+    private readonly UIVertex[] quad = new UIVertex[4];
+    public int ParticleCapacity => particles.Length;
+    public int RenderedQuadCount { get; private set; }
     private int cursor;
     public int ActiveCount { get; private set; }
     private void Awake()
     {
         instance = this;
-        ring = MakeSprite(true);
-        glow = MakeSprite(false);
-        for (int i = 0; i < particles.Length; i++)
-        {
-            var go = new GameObject("Clear FX", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-            go.transform.SetParent(transform, false);
-            var image = go.GetComponent<Image>();
-            image.raycastTarget = false;
-            image.enabled = false;
-            particles[i] = new Particle { rect = (RectTransform)go.transform, image = image };
-        }
+        atlas = MakeAtlas();
+        var go = new GameObject("Batched effects", typeof(RectTransform), typeof(Canvas), typeof(CanvasRenderer), typeof(BurstGraphic));
+        var rect = (RectTransform)go.transform;
+        rect.SetParent(transform, false);
+        rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one;
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
+        graphic = go.GetComponent<BurstGraphic>();
+        graphic.raycastTarget = false;
+        graphic.Owner = this; graphic.Atlas = atlas;
+        for (int i = 0; i < quad.Length; i++) quad[i] = UIVertex.simpleVert;
         EventBus.Subscribe<GameStartedEvent>(ResetParticles);
         EventBus.Subscribe<GameOverEvent>(FinishParticles);
     }
-    private static Sprite MakeSprite(bool outline)
+    private static Texture2D MakeAtlas()
     {
         const int side = 128;
-        var texture = new Texture2D(side, side, TextureFormat.RGBA32, false);
-        texture.name = outline ? "Shockwave" : "Soft light";
+        var texture = new Texture2D(side * 3, side, TextureFormat.RGBA32, false);
+        texture.name = "Shared VFX atlas";
         texture.wrapMode = TextureWrapMode.Clamp;
-        var pixels = new Color[side * side];
+        var pixels = new Color[side * side * 3];
         for (int y = 0; y < side; y++) for (int x = 0; x < side; x++)
         {
-            float distance = new Vector2((x + .5f) / side * 2 - 1, (y + .5f) / side * 2 - 1).magnitude;
-            float alpha = outline ? Mathf.Clamp01(1 - Mathf.Abs(distance - .84f) / .065f)
-                : Mathf.Pow(Mathf.Clamp01(1 - distance), 2);
-            pixels[y * side + x] = new Color(1, 1, 1, alpha);
+            var point = new Vector2((x + .5f) / side * 2 - 1, (y + .5f) / side * 2 - 1);
+            float distance = point.magnitude;
+            float roundBox = new Vector2(Mathf.Max(0, Mathf.Abs(point.x) - .65f), Mathf.Max(0, Mathf.Abs(point.y) - .65f)).magnitude;
+            float spark = Mathf.Clamp01((.28f - roundBox) / .04f);
+            float ring = Mathf.Clamp01(1 - Mathf.Abs(distance - .84f) / .065f);
+            float glow = Mathf.Pow(Mathf.Clamp01(1 - distance), 2);
+            pixels[y * side * 3 + x] = new Color(1, 1, 1, spark);
+            pixels[y * side * 3 + side + x] = new Color(1, 1, 1, ring);
+            pixels[y * side * 3 + side * 2 + x] = new Color(1, 1, 1, glow);
         }
         texture.SetPixels(pixels);
         texture.Apply(false, true);
-        return Sprite.Create(texture, new Rect(0, 0, side, side), Vector2.one * .5f, side);
+        return texture;
     }
     private void OnDestroy()
     {
         EventBus.Unsubscribe<GameStartedEvent>(ResetParticles);
         EventBus.Unsubscribe<GameOverEvent>(FinishParticles);
         if (instance == this) instance = null;
-        if (ring != null) { Destroy(ring.texture); Destroy(ring); }
-        if (glow != null) { Destroy(glow.texture); Destroy(glow); }
+        if (atlas != null) Destroy(atlas);
     }
     private void OnDisable() => ResetParticles(default);
     private void FinishParticles(GameOverEvent e) => ResetParticles(default);
     private void ResetParticles(GameStartedEvent e)
     {
-        ActiveCount = cursor = 0;
+        ActiveCount = cursor = RenderedQuadCount = 0;
         for (int i = 0; i < particles.Length; i++)
         {
             particles[i].life = 0;
-            if (particles[i].image != null) particles[i].image.enabled = false;
+
         }
+        if (graphic != null) graphic.SetVerticesDirty();
     }
     public static void Emit(Vector3 position, Color color)
     {
@@ -139,45 +147,79 @@ public class ClearBurst : MonoBehaviour
     {
         int index = cursor++ % particles.Length;
         var p = particles[index];
-        p.rect.localPosition = transform.InverseTransformPoint(world);
-        p.rect.localRotation = Quaternion.Euler(0, 0, angle);
-        p.rect.localScale = Vector3.one;
-        p.rect.sizeDelta = kind == Kind.Ring ? size * .15f : size;
+        if (p.life <= 0) ActiveCount++;
+        p.position = transform.InverseTransformPoint(world);
+        p.angle = angle;
+        p.renderedSize = kind == Kind.Ring ? size * .15f : size;
         p.velocity = Vector2.zero;
         p.life = p.duration = duration;
         p.delay = delay; p.spin = 0; p.color = color; p.size = size; p.kind = kind;
-        p.image.sprite = kind == Kind.Ring ? ring : kind == Kind.Glow || kind == Kind.Beam ? glow : sprite;
-        p.image.color = color; p.image.enabled = delay <= 0;
-        p.rect.SetAsLastSibling();
+        p.renderedColor = color;
+        graphic.SetVerticesDirty();
         particles[index] = p;
         return index;
     }
     private void Update() => Advance(Time.deltaTime);
     private void Advance(float dt)
     {
+        if (ActiveCount == 0) return;
         ActiveCount = 0;
+        float drag = Mathf.Exp(-1.5f * dt);
         for (int i = 0; i < particles.Length; i++)
         {
             var p = particles[i];
             if (p.life <= 0) continue;
-            ActiveCount++;
-            if (p.delay > 0) { p.delay -= dt; particles[i] = p; continue; }
-            p.life = Mathf.Max(0, p.life - dt);
+            float elapsed = dt;
+            if (p.delay > 0)
+            {
+                elapsed = Mathf.Max(0, dt - p.delay);
+                p.delay = Mathf.Max(0, p.delay - dt);
+            }
+            p.life = Mathf.Max(0, p.life - elapsed);
+            if (p.life > 0) ActiveCount++;
             float t = 1 - p.life / p.duration;
             if (p.kind == Kind.Spark)
             {
-                p.velocity *= Mathf.Exp(-1.5f * dt);
-                p.velocity.y -= 380 * dt;
-                p.rect.anchoredPosition += p.velocity * dt;
-                p.rect.Rotate(0, 0, p.spin * dt);
-                p.rect.sizeDelta = p.size * Mathf.Lerp(1, .25f, t);
+                p.velocity *= drag;
+                p.velocity.y -= 380 * elapsed;
+                p.position += p.velocity * elapsed;
+                p.angle += p.spin * elapsed;
+                p.renderedSize = p.size * Mathf.Lerp(1, .25f, t);
             }
-            else if (p.kind == Kind.Ring) p.rect.sizeDelta = p.size * Mathf.Lerp(.15f, 1, 1 - Mathf.Pow(1 - t, 3));
-            else if (p.kind == Kind.Beam) p.rect.sizeDelta = new Vector2(p.size.x * Mathf.Lerp(.25f, 1, Mathf.Min(1, t * 6)), p.size.y * (1 - t));
-            else p.rect.sizeDelta = p.size * Mathf.Lerp(.7f, 1.25f, t);
+            else if (p.kind == Kind.Ring) p.renderedSize = p.size * Mathf.Lerp(.15f, 1, 1 - Mathf.Pow(1 - t, 3));
+            else if (p.kind == Kind.Beam) p.renderedSize = new Vector2(p.size.x * Mathf.Lerp(.25f, 1, Mathf.Min(1, t * 6)), p.size.y * (1 - t));
+            else p.renderedSize = p.size * Mathf.Lerp(.7f, 1.25f, t);
             var c = p.color; c.a *= Mathf.Pow(1 - t, 1.5f);
-            p.image.color = c; p.image.enabled = p.life > 0;
+            p.renderedColor = c;
             particles[i] = p;
         }
+        graphic.SetVerticesDirty();
+    }
+    public void PopulateMesh(VertexHelper vh)
+    {
+        RenderedQuadCount = 0;
+        // Oldest first preserves alpha ordering even when the pool wraps.
+        for (int n = 0; n < particles.Length; n++)
+        {
+            var p = particles[(cursor + n) % particles.Length];
+            if (p.life <= 0 || p.delay > 0) continue;
+            float radians = p.angle * Mathf.Deg2Rad;
+            Vector2 right = new Vector2(Mathf.Cos(radians), Mathf.Sin(radians)) * (p.renderedSize.x * .5f);
+            Vector2 up = new Vector2(-Mathf.Sin(radians), Mathf.Cos(radians)) * (p.renderedSize.y * .5f);
+            int slot = p.kind == Kind.Spark ? 0 : p.kind == Kind.Ring ? 1 : 2;
+            float left = (slot * 128 + .5f) / 384f, rightUV = (slot * 128 + 127.5f) / 384f;
+            SetVertex(0, p.position - right - up, left, .5f / 128, p.renderedColor);
+            SetVertex(1, p.position - right + up, left, 127.5f / 128, p.renderedColor);
+            SetVertex(2, p.position + right + up, rightUV, 127.5f / 128, p.renderedColor);
+            SetVertex(3, p.position + right - up, rightUV, .5f / 128, p.renderedColor);
+            vh.AddUIVertexQuad(quad);
+            RenderedQuadCount++;
+        }
+    }
+    private void SetVertex(int index, Vector2 position, float u, float v, Color color)
+    {
+        quad[index].position = position;
+        quad[index].uv0 = new Vector2(u, v);
+        quad[index].color = color;
     }
 }

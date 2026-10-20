@@ -5,9 +5,10 @@ public class LineDetector : MonoBehaviour
 {
     [SerializeField] private BoardView board;
 
-    public List<Tile> FindCompletedLines(out int lineCount)
+    public void FindCompletedLines(List<Tile> completedTiles, out int lineCount)
     {
-        HashSet<Tile> completedTiles = new();
+        // Caller owns the reusable buffer; crossing lines contribute each tile once.
+        completedTiles.Clear();
         lineCount = 0;
 
         for (int y = 0; y < board.Height; y++)
@@ -27,7 +28,10 @@ public class LineDetector : MonoBehaviour
             {
                 lineCount++;
                 for (int x = 0; x < board.Width; x++)
-                    completedTiles.Add(board.GetTile(x, y));
+                {
+                    var tile = board.GetTile(x, y);
+                    if (!completedTiles.Contains(tile)) completedTiles.Add(tile);
+                }
             }
         }
 
@@ -48,10 +52,13 @@ public class LineDetector : MonoBehaviour
             {
                 lineCount++;
                 for (int y = 0; y < board.Height; y++)
-                    completedTiles.Add(board.GetTile(x, y));
+                {
+                    var tile = board.GetTile(x, y);
+                    if (!completedTiles.Contains(tile)) completedTiles.Add(tile);
+                }
             }
         }
 
-        return new List<Tile>(completedTiles);
+
     }
 }

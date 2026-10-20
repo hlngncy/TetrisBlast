@@ -421,8 +421,9 @@ inside the available space, including shorter screens.
   row/column, and expanding rings. Multiple lines and higher combos strengthen the
   light effect. Blocks flash and pop before clearing.
 - Bombs emit two expanding shockwaves, a warm glow and a denser spark burst, with
-  stronger board shake. All effects reuse a fixed 320-element UI pool, never block
-  pointer input, and reset immediately on restart or game over.
+  stronger board shake. All effects reuse 320 particle data slots rendered by one UI mesh and a shared
+  texture atlas on a separate Canvas. Effects never block pointer input and reset
+  immediately on restart or game over.
 - Score increments count up and buttons depress.
 - Sound effects were synthesized specifically for this project, without external
   recordings. The speaker icon toggles sound effects and saves the preference.
@@ -453,3 +454,30 @@ the blue theme, icon controls and Outfit font on top of that base scene.
 
 VFX captures: `Artifacts/Polish/bomb-vfx.png` and `line-vfx.png`. These capture
 the live effect renderer 0.12 seconds into representative bursts.
+
+## Mobile performance
+
+- Android/iOS target 60 FPS and use the full-resolution Low quality preset, which
+  disables 3D shadows and extra lighting without reducing UI texture resolution.
+  The OS, display refresh rate and device load still determine achieved frame rate.
+- VFX use one `BurstGraphic`, one atlas and one child Canvas, replacing 320 animated
+  Images/RectTransforms. Particle count and shockwaves are retained. The separate
+  Canvas isolates effect geometry changes from the main UI, and idle effects skip
+  simulation entirely. The atlas releases its CPU pixel copy after upload.
+- Board tiles are excluded from UI raycasts; placement uses board coordinates.
+  Drag previews skip recalculation while the piece's world matrix is unchanged.
+- Line detection reuses a caller-owned buffer; rotation checks iterate arrays
+  directly. Score count-up uses a reusable character buffer instead of a new
+  formatted string every frame.
+
+The same warmed Editor CPU probe (240 simulated frames, one bomb every 20 frames,
+with forced Canvas rebuilds) measured **266.03 ms before / 35.88 ms after**, with
+**0 managed bytes allocated** in both timed loops. Effect Graphics and child
+Transforms dropped from **320 to 1**. This is a single-run Editor comparison,
+not total game frame time, GPU timing or measured phone FPS. Raw reports are in
+`Artifacts/Performance/baseline.txt` and `optimized.txt`; the latter includes
+298 passing checks. The probe runs as part of `BlockBlastValidation.Run`.
+
+Physical-device validation remains: profile Android/iOS development builds during
+repeated bombs and crossing-line clears, check CPU/GPU frame time and allocations,
+and test sustained play for heat/battery usage plus resume and orientation changes.

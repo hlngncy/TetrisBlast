@@ -160,7 +160,7 @@ public static class PolishSceneBuilder
         foreach(var t in floatRoot.GetComponentsInChildren<TMP_Text>()) {Style(t,48,Text);t.enableAutoSizing=true;t.fontSizeMax=54;t.fontSizeMin=24;((RectTransform)t.transform).sizeDelta=new Vector2(850,110);}
         PrefabUtility.SaveAsPrefabAsset(floatRoot,"Assets/Prefabs/FloatingPoint.prefab");PrefabUtility.UnloadPrefabContents(floatRoot);
         var particles = new GameObject("ClearParticles",typeof(RectTransform));Rect(particles.transform,ingame,0,0,1080,1920);
-        var burst=particles.AddComponent<ClearBurst>();Set(burst,"sprite",panel);
+        particles.AddComponent<ClearBurst>();
         UpdatePrefabs();ConfigureAudio(sound);
         PlayerSettings.defaultInterfaceOrientation=UIOrientation.Portrait;
         PlayerSettings.allowedAutorotateToLandscapeLeft=false;PlayerSettings.allowedAutorotateToLandscapeRight=false;PlayerSettings.allowedAutorotateToPortraitUpsideDown=false;

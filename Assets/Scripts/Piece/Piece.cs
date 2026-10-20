@@ -116,5 +116,5 @@ public class Piece : MonoBehaviour
             .SetEase(Ease.OutBack).OnComplete(() => IsRotating = false);
         EventBus.Publish(new PieceRotateEvent());
     }
-    public IEnumerable<Vector2Int[]> GetAllRotations() => rotations;
+    public Vector2Int[][] GetAllRotations() => rotations;
 }

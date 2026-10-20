@@ -16,6 +16,7 @@ public class Tile : MonoBehaviour
     private void Awake()
     {
         rectTransform = (RectTransform)transform;
+        image.raycastTarget = false; // Placement uses board coordinates, not UI raycasts.
         EventBus.Subscribe<GameStartedEvent>(Clear);
     }
     private void OnDestroy()

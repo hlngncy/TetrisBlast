@@ -64,6 +64,7 @@ PASS Grid coordinate 5,7
 PASS Grid coordinate 6,7
 PASS Grid coordinate 7,7
 PASS Cross clears two lines and fifteen unique cells
+PASS Repeated line scans allocate no managed memory and preserve crossing counts
 PASS Cross scores 300 cell points plus 200 combo points
 PASS First combo immediately awards 100 points
 PASS Miss limit resets current combo and preserves best combo
@@ -192,7 +193,14 @@ PASS Repeated explosions reuse the fixed VFX pool
 PASS VFX never intercept drag input
 PASS All delayed shockwaves and particles expire
 PASS Restart immediately removes active VFX
-PASS Restart hides every pooled VFX image
+PASS Restart removes all batched effect geometry
+PASS Entire VFX pool uses one Graphic
+PASS VFX canvas has no input raycaster
+PASS Batched VFX emits bounded visible geometry
+PASS Game over clears VFX before the result screen
+PASS Allocation-free score formatting handles the full integer range
+PASS Score formatting resets to zero
+METRIC VFX 240 simulated frames + forced Canvas rebuilds: 35.88 ms; managed allocations 0 bytes; child Graphics 1; child Transforms 1. Editor CPU only, not device FPS/GPU.
 PASS Destroyed ScoreManager has no event subscriptions
 PASS Destroyed ScoreManager has no event subscriptions
 PASS Destroyed ScoreManager has no event subscriptions
@@ -289,5 +297,5 @@ PASS Destroyed ScoreManager has no event subscriptions
 PASS Destroyed ScoreManager has no event subscriptions
 PASS Destroyed ScoreManager has no event subscriptions
 PASS Destroyed ScoreManager has no event subscriptions
-Checks: 291
+Checks: 298
 Exit: 0

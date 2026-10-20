@@ -83,6 +83,33 @@ public static class BlockBlastValidation
         }
         catch (Exception e) { Debug.LogException(e); results.Add("FAIL " + e); Finish(1); }
     }
+    private static void MeasureEffects(ClearBurst fx)
+    {
+        var method = typeof(ClearBurst).GetMethod("Advance", BindingFlags.NonPublic | BindingFlags.Instance);
+        var advance = (Action<float>)Delegate.CreateDelegate(typeof(Action<float>), fx, method);
+        var randomState = UnityEngine.Random.state;
+        UnityEngine.Random.InitState(12345);
+        Vector3 origin = Find<BoardView>().transform.position;
+        // Warm both the simulation and Unity UI geometry buffers before measuring.
+        for (int i = 0; i < 80; i++)
+        {
+            if (i % 20 == 0) ClearBurst.Bomb(origin);
+            advance(1f / 60); Canvas.ForceUpdateCanvases();
+        }
+        var watch = new System.Diagnostics.Stopwatch();
+        long allocated = GC.GetAllocatedBytesForCurrentThread();
+        watch.Start();
+        for (int i = 0; i < 240; i++)
+        {
+            if (i % 20 == 0) ClearBurst.Bomb(origin);
+            advance(1f / 60); Canvas.ForceUpdateCanvases();
+        }
+        watch.Stop();
+        allocated = GC.GetAllocatedBytesForCurrentThread() - allocated;
+        results.Add($"METRIC VFX 240 simulated frames + forced Canvas rebuilds: {watch.Elapsed.TotalMilliseconds:F2} ms; managed allocations {allocated} bytes; child Graphics {fx.GetComponentsInChildren<Graphic>(true).Length}; child Transforms {fx.GetComponentsInChildren<Transform>(true).Length - 1}. Editor CPU only, not device FPS/GPU.");
+        UnityEngine.Random.state = randomState;
+        GameSession.StartNewGame();
+    }
     private static void TestEffects()
     {
         var fx = Find<ClearBurst>();
@@ -91,7 +118,7 @@ public static class BlockBlastValidation
         fx.SendMessage("Advance", .1f);
         Check(fx.ActiveCount > 0, "Bomb shockwaves and sparks animate");
         Check(fx.transform.childCount == capacity, "Repeated explosions reuse the fixed VFX pool");
-        foreach (var image in fx.GetComponentsInChildren<Image>())
+        foreach (var image in fx.GetComponentsInChildren<Graphic>())
             if (image.raycastTarget) throw new Exception("VFX intercepted pointer input");
         Check(true, "VFX never intercept drag input");
         fx.SendMessage("Advance", 2f);
@@ -101,9 +128,25 @@ public static class BlockBlastValidation
         ClearBurst.Bomb(Find<BoardView>().transform.position);
         GameSession.StartNewGame();
         Check(fx.ActiveCount == 0, "Restart immediately removes active VFX");
-        foreach (var image in fx.GetComponentsInChildren<Image>())
-            if (image.enabled) throw new Exception("VFX image survived restart");
-        Check(true, "Restart hides every pooled VFX image");
+        Canvas.ForceUpdateCanvases();
+        Check(fx.RenderedQuadCount == 0, "Restart removes all batched effect geometry");
+        Check(fx.GetComponentsInChildren<Graphic>().Length == 1, "Entire VFX pool uses one Graphic");
+        Check(fx.GetComponentsInChildren<GraphicRaycaster>().Length == 0, "VFX canvas has no input raycaster");
+        ClearBurst.Bomb(Find<BoardView>().transform.position);
+        fx.SendMessage("Advance", .1f);
+        Canvas.ForceUpdateCanvases();
+        Check(fx.RenderedQuadCount > 0 && fx.RenderedQuadCount <= fx.ParticleCapacity, "Batched VFX emits bounded visible geometry");
+        GameSession.Finish();
+        Canvas.ForceUpdateCanvases();
+        Check(fx.ActiveCount == 0 && fx.RenderedQuadCount == 0, "Game over clears VFX before the result screen");
+        GameSession.StartNewGame();
+        var scoreUI = Find<ScoreUI>();
+        var render = typeof(ScoreUI).GetMethod("RenderScore", BindingFlags.NonPublic | BindingFlags.Instance);
+        render.Invoke(scoreUI, new object[] { int.MaxValue });
+        Check(((TMPro.TMP_Text)Get(scoreUI, "scoreText")).text == "2,147,483,647", "Allocation-free score formatting handles the full integer range");
+        GameSession.StartNewGame();
+        Check(((TMPro.TMP_Text)Get(scoreUI, "scoreText")).text == "0", "Score formatting resets to zero");
+        MeasureEffects(fx);
     }
     private static void TestRules()
     {
@@ -128,8 +171,13 @@ public static class BlockBlastValidation
             board.GetTile(i, 3).Occupy(PieceType.L);
             board.GetTile(4, i).Occupy(PieceType.L);
         }
-        var cleared = lines.FindCompletedLines(out int count);
+        var cleared = new List<Tile>(64);
+        lines.FindCompletedLines(cleared, out int count);
         Check(count == 2 && cleared.Count == 15, "Cross clears two lines and fifteen unique cells");
+        long scanAllocation = GC.GetAllocatedBytesForCurrentThread();
+        for (int repeat = 0; repeat < 200; repeat++) lines.FindCompletedLines(cleared, out count);
+        scanAllocation = GC.GetAllocatedBytesForCurrentThread() - scanAllocation;
+        Check(scanAllocation == 0 && cleared.Count == 15 && count == 2, "Repeated line scans allocate no managed memory and preserve crossing counts");
         EventBus.Publish(new LinesClearedEvent(cleared.Count, count));
         combo.RegisterTurn(count);
         Check(combo.Combo == 2 && score.Score == 500, "Cross scores 300 cell points plus 200 combo points");

@@ -13,6 +13,8 @@ public class PieceDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDra
     private bool dragging;
     private int pointerId;
     private Tween movement;
+    private bool previewDirty;
+    private Matrix4x4 lastPreviewMatrix;
 
     private void Awake()
     {
@@ -44,7 +46,12 @@ public class PieceDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDra
     private void Update()
     {
         if (!dragging || !GameSession.CanInteract) return;
-        if (!piece.IsRotating) piece.HighlightTiles();
+        if (piece.IsRotating) return;
+        var matrix = rect.localToWorldMatrix;
+        if (!previewDirty && matrix == lastPreviewMatrix) return;
+        previewDirty = false;
+        lastPreviewMatrix = matrix;
+        piece.HighlightTiles();
     }
     public void OnPointerClick(PointerEventData e)
     {
@@ -58,6 +65,7 @@ public class PieceDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDra
         rect.DOKill();
         piece.CompleteRotation();
         dragging = true;
+        previewDirty = true;
         pointerId = e.pointerId;
         startPosition = rect.anchoredPosition;
         // Placement geometry is immediately at board scale, even on a quick release.
